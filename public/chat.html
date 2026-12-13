@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<!-- K Desk 인게임 문의 화면 v2 (v2: SDK metadata·breadcrumbs 전달, 접수 양식을 유저 언어로) — 게임 앱의 웹뷰(K Desk SDK)나 브라우저에서 열림. 문구·문의 유형은 상담사 앱 > 설정 > 채팅 SDK 에서 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Support</title>
+<style>
+  :root { --hdr:#2563EB; --bg:#FFFFFF; --bot:#F3F4F6; --me:#2563EB; --me-t:#FFFFFF; --green:#138A44; --text:#111111; --sub:#7A7A7A; --line:#D6D6D6; --ph:#9E9E9E; --icon:#424242; --danger:#D93025; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:#EDEDF0; color:var(--text); font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Noto Sans KR","Noto Sans TC",sans-serif; }
+  #app { display:flex; flex-direction:column; height:100%; max-width:none; margin:0 auto; background:var(--bg); }
+  #log > :first-child { margin-top:auto; }  /* 메시지가 적을 땐 아래(입력창 쪽)에 붙여 표시 */
+  header { display:flex; align-items:center; gap:4px; min-height:64px; padding:0 16px 0 4px; padding-top:env(safe-area-inset-top); background:var(--hdr); color:#fff; flex:none; }
+  header button { background:none; border:0; color:#fff; width:48px; height:48px; display:flex; align-items:center; justify-content:center; padding:0; }
+  header .t { flex:1; min-width:0; } header .t b { display:block; font-size:20px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header .t small { display:block; font-size:13px; opacity:.95; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #log { flex:1; overflow-y:auto; padding:16px 16px 8px; display:flex; flex-direction:column; }
+  .timehdr { text-align:center; font-size:13px; color:var(--text); margin:4px 0 20px; }
+  .row { display:flex; flex-direction:column; margin:3px 0; }
+  .row.bot, .row.agent { align-items:flex-start; padding:0 48px 0 44px; position:relative; }
+  /* 상담원/봇 프로필 아이콘 - 묶음 첫 말풍선 왼쪽. avatars/<이름>.png 가 있으면 이미지, 없으면 첫 글자 원 */
+  .av { position:absolute; left:4px; top:22px; width:32px; height:32px; border-radius:50%; overflow:hidden;
+        display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:700; }
+  .av img { width:100%; height:100%; object-fit:cover; display:block; }
+  .row.me { align-items:flex-end; padding-left:64px; margin-top:8px; }
+  .row.first { margin-top:10px; }
+  .name { font-size:12px; color:var(--sub); margin:0 0 4px 12px; }
+  .b { max-width:100%; padding:14px 16px; border-radius:18px; font-size:15px; line-height:21px; white-space:pre-wrap; word-break:break-word; }
+  .bot .b, .agent .b { background:var(--bot); color:var(--text); border-bottom-left-radius:4px; }
+  .me .b { background:var(--me); color:var(--me-t); padding:12px 16px; }
+  .b .mbtn { display:block; margin-top:10px; padding:11px 14px; border-radius:12px; background:var(--me); color:var(--me-t); text-align:center; font-weight:700; text-decoration:none; white-space:normal; }
+  .time { font-size:12px; color:var(--sub); margin:4px 12px 2px; }
+  .sys { text-align:center; color:var(--sub); font-size:12px; margin:10px 0; }
+  .sys span { background:#F1F1F3; padding:4px 10px; border-radius:10px; }
+  .chips { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding:8px 0 4px 40px; }
+  .chips:empty { display:none; }
+  .chip { background:#fff; color:var(--green); border:1.5px solid var(--green); border-radius:999px; padding:9px 18px; font-size:15px; font-family:inherit; }
+  .chip.sub { color:var(--sub); border-color:var(--line); }
+  .card { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:14px; margin:8px 0 4px; width:100%; max-width:420px; font-size:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .card h4 { margin:0 0 10px; font-size:14px; color:var(--hdr); }
+  .card .kv { display:grid; grid-template-columns:auto 1fr; gap:5px 12px; }
+  .card .k { color:var(--sub); white-space:nowrap; } .card .v { white-space:pre-wrap; word-break:break-word; }
+  .card .btns { display:flex; gap:8px; margin-top:14px; }
+  .btn { flex:1; border:0; border-radius:12px; padding:12px; font-size:15px; font-weight:600; font-family:inherit; }
+  .btn.p { background:var(--hdr); color:#fff; } .btn.s { background:#F1F1F3; color:var(--text); }
+  .btn:disabled { opacity:.5; }
+  .thumbs { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; } .thumbs img { width:56px; height:56px; object-fit:cover; border-radius:8px; }
+  footer { border-top:1px solid #EEEEEE; background:#fff; padding:10px 8px; padding-bottom:calc(10px + env(safe-area-inset-bottom)); flex:none; }
+  #pending { display:flex; gap:6px; padding:0 8px 6px; } #pending img { width:44px; height:44px; object-fit:cover; border-radius:6px; }
+  .bar { display:flex; gap:4px; align-items:flex-end; }
+  .bar textarea { flex:1; resize:none; max-height:120px; min-height:44px; border-radius:22px; border:1px solid var(--line); background:#fff; color:var(--text); padding:11px 16px; font-size:15px; font-family:inherit; outline:none; }
+  .bar textarea:focus { border-color:var(--hdr); }
+  .bar textarea::placeholder { color:var(--ph); }
+  .bar textarea:disabled { background:#FAFAFA; }
+  .ib { width:44px; height:44px; border-radius:50%; border:0; background:transparent; color:var(--icon); display:flex; align-items:center; justify-content:center; flex:none; padding:0; }
+  .ib.send { color:var(--hdr); }
+  .ib:disabled { opacity:.35; }
+  #err { color:var(--danger); font-size:12px; padding:0 8px 4px; min-height:0; }
+  .typing-b { display:inline-flex; gap:5px; padding:16px; background:var(--bot); border-radius:18px; border-bottom-left-radius:4px; }
+  .typing-b i { width:7px; height:7px; border-radius:50%; background:var(--sub); animation:blink 1.2s infinite ease-in-out; }
+  .typing-b i:nth-child(2) { animation-delay:.2s; } .typing-b i:nth-child(3) { animation-delay:.4s; }
+  @keyframes blink { 0%,80%,100% { opacity:.25; } 40% { opacity:1; } }
+  /* 태블릿 등 넓은 화면(폭 600px 이상)에서는 휴대폰 비율(9:19.5) 세로 화면으로 가운데 표시 (시연용 · ?frame=0 이면 끔) */
+  @media (min-width: 600px) {
+    html.frame, html.frame body { background:#0F172A; }
+    html.frame body { display:flex; align-items:center; justify-content:center; }
+    /* 폭은 키보드가 뜨기 전 최대 높이 기준(--fw, JS에서 설정) → 키보드가 올라와도 틀이 좁아지지 않음 */
+    html.frame #app { height:calc(100% - 32px); width:var(--fw, min(calc((100vh - 32px) * 9 / 19.5), calc(100vw - 32px))); max-width:none; margin:0;
+      border-radius:28px; overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,.45); }
+  }
+  /* 키보드로 높이가 낮아지면(700px 이하) 틀의 위아래 여백과 둥근 모서리를 없애 대화 영역을 넓힘 */
+  @media (min-width: 600px) and (max-height: 700px) { html.frame #app { height:100%; border-radius:0; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="close" aria-label="back"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <div class="t"><b id="title"></b><small id="subtitle"></small></div>
+  </header>
+  <div id="log" aria-live="polite"><div class="chips" id="chips"></div></div>
+  <footer>
+    <div id="err"></div>
+    <div id="pending"></div>
+    <div class="bar">
+      <button class="ib" id="attach" aria-label="attach"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg></button>
+      <textarea id="input" rows="1"></textarea>
+      <button class="ib send" id="send" aria-label="send"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </footer>
+</div>
+<script>
+// 넓은 화면에서 휴대폰 비율 틀 사용 (?frame=0 으로 끔)
+if (new URLSearchParams(location.search).get('frame') === '1') document.documentElement.classList.add('frame');  // 틀은 ?frame=1 일 때만 (기본은 전체 폭)
+// 틀 폭은 지금까지의 최대 높이로 계산 (키보드로 높이가 줄어도 유지, 화면 회전 등 폭이 바뀌면 다시 계산)
+(() => {
+  let maxH = innerHeight, lastW = innerWidth;
+  const apply = () => {
+    if (innerWidth !== lastW) { lastW = innerWidth; maxH = innerHeight; } else maxH = Math.max(maxH, innerHeight);
+    const fw = Math.min((maxH - 32) * 9 / 19.5, innerWidth - 32);
+    document.documentElement.style.setProperty('--fw', `${Math.round(fw)}px`);
+  };
+  apply(); addEventListener('resize', () => { apply(); if (document.activeElement && document.activeElement.id === 'input') setTimeout(() => { if (typeof scrollEnd === 'function') scrollEnd(); }, 60); });  // 입력 중 키보드로 높이가 바뀌면 마지막 메시지가 보이도록 아래로 스크롤
+})();
+
+// ===== 다국어 문구 (ja / zh-hant / en / ko) =====
+// 문구는 서버(/cs/ui)에서 받음: public/i18n.json 기본값 + 관리 페이지(/admin)에서 바꾼 값 → 앱(클라이언트) 패치 없이 수정 가능
+let I18N = {};
+
+// 문의 유형·질문·선택지는 서버(/cs/ui 의 form)에서 받음 → 관리 페이지에서 추가/삭제해도 앱 재빌드 불필요
+//   category: { id, name{언어}, steps:[{ id, type(text|choice|image), optional, message, agent(상담원용 한국어 항목명), q{언어}, ph{언어}, label{언어}, options:[{text{언어}}] }] }
+const tx = (m) => (m && (m[S.lang] || m.en || m.ko)) || '';
+const formCats = () => (I18N.form && I18N.form.categories) || [];
+const catById = (id) => formCats().find((c) => c.id === id);
+
+// ===== 상태 =====
+const $ = (id) => document.getElementById(id);
+const S = {
+  token:'', ctx:{}, lang:'ja', T:null,
+  mode:'loading',        // intake | confirm | conversation | done
+  category:null, steps:[], stepIdx:0, answers:{}, images:[],
+  ticket:null, seen:new Set(), pollTimer:null, pending:[], busy:false,
+};
+// ===== 앱 브리지 어댑터 =====
+//  v2 (K Desk SDK): Android window.KDeskBridge.getInit()/call(action, json) · iOS window.KDeskNativeInit + webkit.messageHandlers.kdesk
+//  앱 → 문의 화면: window.KDesk.onNative({ type: 'token', token })
+const bridge = (() => {
+  try {
+    if (window.KDeskBridge && window.KDeskBridge.getInit) {
+      const init = JSON.parse(window.KDeskBridge.getInit() || '{}');
+      return { v: 2, init, call: (a, p) => window.KDeskBridge.call(a, JSON.stringify(p || {})) };
+    }
+    if (window.KDeskNativeInit && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kdesk) {
+      return { v: 2, init: window.KDeskNativeInit, call: (a, p) => window.webkit.messageHandlers.kdesk.postMessage({ action: a, payload: p || {} }) };
+    }
+  } catch (e) { console.warn('bridge init failed', e); }
+  return null;
+})();
+let tokenWaiters = [];
+window.KDesk = {
+  onNative(msg) {
+    if (msg && msg.type === 'token') { S.token = msg.token || S.token; tokenWaiters.forEach((f) => f(msg.token || '')); tokenWaiters = []; }
+  },
+};
+// 토큰 만료 시 앱에 새 토큰 요청 (v2 만, 10초 안에 안 오면 포기)
+function refreshToken() {
+  if (!bridge || bridge.v < 2) return Promise.resolve('');
+  return new Promise((resolve) => {
+    tokenWaiters.push(resolve);
+    setTimeout(() => resolve(''), 10000);
+    bridge.call('refreshToken', {});
+  });
+}
+// 링크는 앱이 열게 (게임 딥링크 mygame:// · 외부 브라우저)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || !bridge || bridge.v < 2) return;
+  const href = a.getAttribute('href');
+  if (/^(https?:|[a-z][a-z0-9+.-]*:\/\/)/i.test(href)) { e.preventDefault(); bridge.call('openUrl', { url: href }); }
+});
+
+function pickLang(v) {
+  v = String(v || '').toLowerCase();
+  if (v.startsWith('ja')) return 'ja';
+  if (v.startsWith('ko')) return 'ko';
+  // 화면 언어: 한국어 ko / 일본어 ja / 중국어 번체 zh-hant / 그 외(간체 포함) en
+  if (/^(zh|yue|cmn)(-|_|$)/.test(v)) return /(^|[-_])hant([-_]|$)/.test(v) ? 'zh-hant' : /(^|[-_])(hans|chs)([-_]|$)/.test(v) ? 'en' : /(^|[-_])(tw|hk|mo)([-_]|$)/.test(v) ? 'zh-hant' : /(^|[-_])(cn|sg|my)([-_]|$)/.test(v) ? 'en' : 'zh-hant';   // 번체 지역 = 번체, 간체 = en, 'zh' 단독 = 번체
+  return 'en';
+}
+const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+
+// ===== 초기화: 앱(WebView)에서는 SDK 브리지, 브라우저 테스트에서는 ?dev=1 =====
+async function init() {
+  const qs = new URLSearchParams(location.search);
+  S.ctx = bridge ? (bridge.init.context || {}) : {};
+  S.token = bridge ? (bridge.init.token || '') : '';
+  if (!bridge && qs.get('dev') === '1' && qs.get('anon') !== '1') {
+    const r = await fetch(`/dev/token?usn=${encodeURIComponent(qs.get('usn') || '1000123')}${qs.has('email') ? `&email=${encodeURIComponent(qs.get('email'))}` : ''}${qs.get('game_env') === 'dev' ? '&game_env=dev' : ''}`);
+    S.token = (await r.json()).token || '';
+  }
+  if (!bridge) S.ctx = { platform:'web', app_version:'browser-test', device_model:navigator.userAgent.slice(0, 60), device_id: qs.get('device_id') || 'browser-test-device', lang: qs.get('lang') };
+  if (PREVIEW) {
+    // 미리보기 - 설정 화면(부모 창)이 보낸 문구·문의 구성을 사용
+    I18N = await new Promise((resolve) => {
+      addEventListener('message', function h(e) { if (e.origin === location.origin && e.data && e.data.type === 'kdesk-preview') { removeEventListener('message', h); resolve(e.data.ui || {}); } });
+      parent.postMessage({ type: 'kdesk-preview-ready' }, location.origin);
+    });
+  } else {
+    try { I18N = await (await fetch('/cs/ui', { cache: 'no-store' })).json(); } catch { I18N = {}; }
+  }
+  S.lang = pickLang(S.ctx.lang || qs.get('lang') || navigator.language);
+  if (qs.get('preview') === '1' && I18N[qs.get('lang')]) S.lang = qs.get('lang');   // 설정 미리보기는 한국어도 그대로
+  S.T = I18N[S.lang] || I18N.en;
+  if (!S.T) { document.body.textContent = 'Network error'; return; }
+  document.documentElement.lang = S.lang === 'zh-hant' ? 'zh-Hant' : S.lang;
+  S.brand = I18N.brand || {};
+  $('title').textContent = S.brand.name || S.T.title; $('subtitle').textContent = S.brand.name ? S.T.title : ''; document.title = S.brand.name || S.T.title; $('input').placeholder = S.T.ph.chat;
+  timeHeader(); sys(S.T.sub);
+  $('close').onclick = () => bridge ? bridge.call('close', {}) : history.back();
+  $('send').onclick = onSend; $('attach').onclick = () => $('file').click(); $('file').onchange = onFile;
+  $('input').addEventListener('input', autoGrow);
+
+  if (!S.token) return startIntake();          // 비로그인 → 익명 접수
+  try {
+    const th = await api('GET', '/cs/thread');
+    S.hasEmail = !!(th.user && th.user.has_email);   // 이메일이 이미 있는 유저에게는 묻지 않음
+    if (th.ticket && !th.ticket.closed) { S.ticket = th.ticket; enterConversation(th.messages); }
+    else if (th.ticket && th.messages.length) {   // 종료된 지난 대화(먼저 보낸 안내 포함)를 보여 주고 새 문의
+      S.ticket = th.ticket; th.messages.forEach(renderMsg); markSeen(th.messages); S.ticket = null;
+      if (!th.ticket.outbound) sys(S.T.closed);
+      startIntake();
+    }
+    else { if (th.ticket) sys(S.T.closed); startIntake(); }
+  } catch { showErr(S.T.err); startIntake(); }
+}
+
+// 미리보기 모드 (문의 화면 설정 안에서만, 서버로 접수하지 않음)
+const PREVIEW = new URLSearchParams(location.search).get('preview') === '1' && window.parent !== window;
+async function api(method, path, body, retried) {
+  if (PREVIEW) { await new Promise((r) => setTimeout(r, 400)); return { ticket_id: 0, number: 'PREVIEW' }; }
+  if (!retried && S.token && path.startsWith('/cs/') && path !== '/cs/anon/tickets') {
+    try { return await api(method, path, body, true); }
+    catch (e) {
+      if (e.status !== 401) throw e;
+      const t = await refreshToken();          // 토큰 만료 → 앱에서 새 토큰 받아 한 번 더
+      if (!t) throw e;
+      S.token = t;
+    }
+  }
+  const res = await fetch(path, {
+    method, headers: { 'Content-Type':'application/json', ...(S.token ? { Authorization:`Bearer ${S.token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || res.status); e.status = res.status; throw e; }
+  return data;
+}
+
+// ===== 렌더링 =====
+function logAdd(el) { const l = $('log'), c = $('chips'); l.appendChild(el); if (c && c.parentNode === l) l.appendChild(c); }
+function scrollEnd() { const l = $('log'); requestAnimationFrame(() => { l.scrollTop = l.scrollHeight; }); }
+// 연속 메시지 묶음의 첫 말풍선 위에만 이름 표시, 시간은 말풍선 아래
+const NAMES = {
+  ja:{ bot:'サポート', agent:'サポート担当' }, 'zh-hant':{ bot:'客服', agent:'客服人員' },
+  en:{ bot:'Support', agent:'Support' }, ko:{ bot:'고객센터', agent:'상담원' },
+};
+const nameOf = (who) => (who === 'bot' && S.brand && S.brand.bot_name) || (NAMES[S.lang] || NAMES.en)[who] || '';
+// 프로필 아이콘 - 문의 화면 설정에서 <이름 소문자>(봇은 bot) 아이콘을 올리면 그 이미지, 없으면 이름 첫 글자 + 색
+const AV_COLORS = ['#2563EB', '#7C3AED', '#DB2777', '#E8A317', '#0E9F6E', '#0891B2', '#EA580C'];
+const avCache = {};   // 이름 -> 이미지 있음(true)/없음(false), 한 번 실패하면 다시 요청하지 않음
+function avatar(label, forceKey) {
+  const key = forceKey || String(label || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  const d = document.createElement('div'); d.className = 'av';
+  let h = 0; for (const ch of String(label || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  d.style.background = AV_COLORS[h % AV_COLORS.length];
+  d.textContent = (String(label || '?').trim()[0] || '?').toUpperCase();
+  if (key && avCache[key] !== false) {
+    const img = new Image(); img.alt = '';
+    img.onload = () => { avCache[key] = true; d.textContent = ''; d.appendChild(img); };
+    img.onerror = () => { avCache[key] = false; };
+    img.src = `avatars/${key}.png`;
+  }
+  return d;
+}
+let lastWho = null;
+function bubble(who, text, { time, images, buttons } = {}) {
+  hideTyping();
+  const row = document.createElement('div'); row.className = `row ${who}`;
+  if (who !== lastWho) {
+    row.classList.add('first');
+    // 상담원 이름은 티켓 담당 상담원의 채팅 표시 이름, 없으면 언어별 기본 이름
+    const label = (who === 'agent' && S.ticket && S.ticket.agent_name) || nameOf(who);
+    if (who !== 'me') {
+      const n = document.createElement('div'); n.className = 'name'; n.textContent = label; row.appendChild(n);
+      row.appendChild(avatar(label, who === 'bot' ? 'bot' : ''));
+    }
+  }
+  lastWho = who;
+  const b = document.createElement('div'); b.className = 'b'; b.textContent = text;
+  (buttons || []).forEach((x) => { const a = document.createElement('a'); a.className = 'mbtn'; a.href = x.url; a.textContent = x.label; b.appendChild(a); });   // v29
+  if (images && images.length) { const th = document.createElement('div'); th.className = 'thumbs'; images.forEach((src) => { const i = new Image(); i.src = src; th.appendChild(i); }); b.appendChild(th); }
+  row.appendChild(b);
+  if (time) { const t = document.createElement('div'); t.className = 'time'; t.textContent = new Date(time).toLocaleTimeString(S.lang, { hour:'2-digit', minute:'2-digit' }); row.appendChild(t); }
+  logAdd(row); scrollEnd();
+}
+function sys(text) { hideTyping(); lastWho = null; const d = document.createElement('div'); d.className = 'sys'; const s = document.createElement('span'); s.textContent = text; d.appendChild(s); logAdd(d); scrollEnd(); }
+function timeHeader() { const d = document.createElement('div'); d.className = 'timehdr'; d.textContent = new Date().toLocaleString(S.lang, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); logAdd(d); lastWho = null; }
+// 입력 중(… 점 3개) 표시: 전송·접수 대기 중에 보여 줌
+function showTyping(who = 'agent') {
+  if ($('typing')) return;
+  const row = document.createElement('div'); row.id = 'typing'; row.className = `row ${who} first`;
+  const b = document.createElement('div'); b.className = 'typing-b'; b.innerHTML = '<i></i><i></i><i></i>';
+  row.appendChild(b); logAdd(row); scrollEnd();
+}
+function hideTyping() { const t = $('typing'); if (t) t.remove(); }
+function chips(list) {
+  const c = $('chips'); c.innerHTML = '';
+  list.forEach(({ label, onClick, sub }) => { const b = document.createElement('button'); b.className = 'chip' + (sub ? ' sub' : ''); b.textContent = label; b.onclick = onClick; c.appendChild(b); });
+  const l = $('log'); if (c.parentNode === l) l.appendChild(c);
+  if (list.length) scrollEnd();
+}
+function setInput(enabled, placeholder) {
+  $('input').disabled = !enabled; $('send').disabled = !enabled; $('attach').disabled = !enabled || S.mode !== 'conversation' && !isImageStep();
+  $('input').placeholder = placeholder || S.T.ph.chat; if (enabled) $('input').focus();
+}
+function showErr(t) { $('err').textContent = t || ''; }
+function autoGrow() { const t = $('input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; }
+
+// ===== 안내형 접수 (대화처럼 정보를 하나씩 받음) =====
+// 확인 카드의 고정 항목명 (문의 유형·이메일·첨부). 질문별 항목명은 form 의 label
+const LBL = {
+  ja:{ type:'お問い合わせの種類', email:'メール', images:'添付' },
+  'zh-hant':{ type:'問題類型', email:'電子郵件', images:'附件' },
+  en:{ type:'Issue Type', email:'Email', images:'Attachments' },
+  ko:{ type:'문의 유형', email:'이메일', images:'첨부' },
+};
+const curStep = () => S.steps[S.stepIdx];
+const isImageStep = () => S.mode === 'intake' && curStep() && curStep().type === 'image';
+
+function startIntake() {
+  stopPoll();
+  Object.assign(S, { mode:'intake', category:null, steps:[], stepIdx:0, answers:{}, images:[], ticket:null });
+  bubble('bot', S.T.hello);
+  // 게임이 특정 화면(예: 결제 실패)에서 유형을 정해 열었으면 바로 그 유형으로 (한 번만)
+  const entry = (I18N.aliases || {})[S.ctx.entry_category] || S.ctx.entry_category;
+  if (entry && catById(entry) && !S.entryUsed) { S.entryUsed = true; return chooseCategory(entry); }
+  chips(formCats().map((c) => ({ label:tx(c.name), onClick:() => chooseCategory(c.id) })));
+  setInput(false);
+}
+function chooseCategory(c) {
+  const cat = catById(c); bubble('me', tx(cat.name));
+  S.category = c;
+  S.steps = [...cat.steps.map((st) => ({ ...st, key:st.id })), ...(S.token && S.hasEmail ? [] : [{ key:'email', type:'email', optional:!!S.token }])];
+  S.stepIdx = 0; askStep();
+}
+function askStep() {
+  chips([]);
+  const st = curStep();
+  if (!st) return showConfirm();
+  const q = st.key === 'email' ? (st.optional ? S.T.q.email_opt : S.T.q.email) : tx(st.q);
+  bubble('bot', q);
+  const skip = st.optional ? [{ label:S.T.skip, sub:true, onClick:() => { bubble('me', S.T.skip); next(); } }] : [];
+  if (st.type === 'choice') { chips(st.options.map((o) => ({ label:tx(o.text), onClick:() => answer(tx(o.text)) }))); setInput(false); }
+  else if (st.type === 'image') { chips([{ label:S.T.pick, onClick:() => $('file').click() }, ...skip]); setInput(false); $('attach').disabled = false; }
+  else { chips(skip); setInput(true, tx(st.ph) || (st.key === 'email' ? S.T.ph.email : '') || S.T.ph.chat); $('input').inputMode = st.type === 'email' ? 'email' : 'text'; }
+}
+function answer(value) { bubble('me', value); S.answers[curStep().key] = value; next(); }
+function next() { S.stepIdx++; askStep(); }
+
+function showConfirm() {
+  S.mode = 'confirm'; chips([]); setInput(false);
+  const L = LBL[S.lang], c = S.ctx;
+  const card = document.createElement('div'); card.className = 'card';
+  const h = document.createElement('h4'); h.textContent = S.T.confirm; card.appendChild(h);
+  const kv = document.createElement('div'); kv.className = 'kv';
+  const add = (k, v) => { if (!v) return; const a = document.createElement('div'); a.className = 'k'; a.textContent = k; const b = document.createElement('div'); b.className = 'v'; b.textContent = v; kv.append(a, b); };
+  add(L.type, tx(catById(S.category).name));
+  S.steps.forEach((st) => add(st.key === 'email' ? L.email : (tx(st.label) || st.key), S.answers[st.key]));
+  if (S.images.length) add(L.images, `${S.images.length}`);
+  // 확인 카드에는 기기 정보를 보여주지 않음 (기기 정보는 접수 때 context 로 그대로 전달됨)
+  card.appendChild(kv);
+  const btns = document.createElement('div'); btns.className = 'btns';
+  const ok = document.createElement('button'); ok.className = 'btn p'; ok.textContent = S.T.send;
+  const re = document.createElement('button'); re.className = 'btn s'; re.textContent = S.T.restart;
+  ok.onclick = () => submit(btns); re.onclick = () => { btns.remove(); startIntake(); };
+  btns.append(re, ok); card.appendChild(btns);
+  const row = document.createElement('div'); row.className = 'row bot'; row.appendChild(card); logAdd(row); scrollEnd();
+}
+
+async function submit(btns) {
+  if (S.busy) return; S.busy = true; showErr('');
+  btns.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  const answers = S.steps.filter((st) => st.key !== 'email' && S.answers[st.key])
+    .map((st) => ({ id:st.key, label:st.agent || st.key, value:S.answers[st.key] }));
+  const msgStep = S.steps.find((st) => st.message);
+  const c = S.ctx;
+  const payload = {
+    category:S.category, lang:S.lang, answers, message:(msgStep && S.answers[msgStep.key]) || '', email:S.answers.email || '',
+    // 앱이 넘긴 값을 전부 보냄 (SetUserAttributes · 기기 정보) → 처음 보는 이름은 서버가 유저 필드로 자동 등록
+    context:{ ...Object.fromEntries(Object.entries(c).filter(([k, v]) => k !== 'tags' && v != null && typeof v !== 'object')),
+      locale:c.locale || c.lang || navigator.language,
+      metadata:(c.metadata && typeof c.metadata === 'object' && !Array.isArray(c.metadata)) ? c.metadata : undefined,
+      breadcrumbs:Array.isArray(c.breadcrumbs) ? c.breadcrumbs : undefined },
+    attachments:S.images, tags:Array.isArray(c.tags) ? c.tags : undefined,
+  };
+  showTyping('bot');
+  try {
+    if (S.token) {
+      const r = await api('POST', '/cs/tickets', payload);
+      if (bridge) bridge.call('event', { name: 'ticket_created', ticket_id: String(r.ticket_id), category: S.category });
+      if (S.answers.email) S.hasEmail = true;
+      btns.remove(); bubble('bot', fmt(S.T.done, { n:r.number }));
+      const th = await api('GET', '/cs/thread');
+      S.ticket = th.ticket; enterConversation(th.messages, { render:false });
+    } else {
+      const r = await api('POST', '/cs/anon/tickets', { ...payload, device_id:c.device_id });
+      btns.remove(); bubble('bot', fmt(S.T.done_anon, { n:r.number }));
+      S.mode = 'done'; setInput(false); chips([]);
+    }
+  } catch (e) {
+    hideTyping();
+    showErr(e.message === 'device_id_and_email_required' ? S.T.bad_email : S.T.err);
+    btns.querySelectorAll('button').forEach((b) => (b.disabled = false));
+  } finally { S.busy = false; }
+}
+
+// ===== 대화 모드 (접수 후 상담원과 메시지 주고받기) =====
+function enterConversation(messages, { render = true } = {}) {
+  S.mode = 'conversation'; chips([]);
+  messages.forEach((m) => { if (render) renderMsg(m); S.seen.add(m.id); });
+  setInput(true); markSeen(messages); startPoll();
+}
+// 접수 양식: 서버가 준 원본 값(m.form: 유형 코드 + 질문 id 별 값)을 유저 언어로 보여 줌
+function localizeForm(f) {
+  const L = LBL[S.lang] || LBL.en, out = [];
+  const cat = formCats().find((c) => c.id === f.category);
+  if (cat) out.push(`【${tx(cat.name)}】`);
+  (f.answers || []).forEach((a) => {
+    const st = cat && cat.steps.find((x) => x.id === a.id);
+    out.push(`${(st && tx(st.label)) || a.id}: ${a.value}`);
+  });
+  if (f.email) out.push(`${L.email}: ${f.email}`);
+  return out.join('\n');
+}
+function renderMsg(m) {
+  const extra = m.attachments && m.attachments.length ? `\n📎 ${m.attachments.length}` : '';
+  let body = m.body || '';
+  if (m.from === 'me' && m.form) body = localizeForm(m.form);
+  bubble(m.from === 'me' ? 'me' : 'agent', body + extra, { time:m.created_at, buttons:m.buttons });
+}
+function markSeen(messages) {
+  const agent = messages.filter((m) => m.from === 'agent');
+  if (!agent.length) return;
+  const id = agent[agent.length - 1].id;
+  try { localStorage.setItem('kdesk_last_seen', String(id)); } catch {}
+  if (bridge) bridge.call('seen', { id: String(id) });   // 앱이 안 읽은 답변 표시를 지울 수 있게 전달
+}
+async function poll() {
+  if (document.hidden || S.mode !== 'conversation') return;
+  try {
+    const th = await api('GET', '/cs/thread');
+    if (!th.ticket || (S.ticket && th.ticket.id !== S.ticket.id)) { sys(S.T.closed); return startIntake(); }
+    if (th.ticket.closed) {   // 보는 중에 종료됨 → 마지막 답장만 보여 주고 화면은 그대로 (새 문의는 다시 열 때)
+      const last = th.messages.filter((m) => !S.seen.has(m.id));
+      last.forEach((m) => { renderMsg(m); S.seen.add(m.id); });
+      if (last.length) markSeen(th.messages);
+      return;
+    }
+    if (S.ticket && th.ticket.agent_name) S.ticket.agent_name = th.ticket.agent_name;
+    const fresh = th.messages.filter((m) => !S.seen.has(m.id));
+    fresh.forEach((m) => { renderMsg(m); S.seen.add(m.id); });
+    if (fresh.length) markSeen(th.messages);
+  } catch { /* 네트워크 일시 오류는 다음 주기에 재시도 */ }
+}
+function startPoll() { stopPoll(); S.pollTimer = setInterval(poll, 5000); }
+function stopPoll() { if (S.pollTimer) clearInterval(S.pollTimer); S.pollTimer = null; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+window.kdeskRefresh = poll;   // 앱이 푸시 수신 시 즉시 새로고침하도록 호출 가능
+
+async function onSend() {
+  const text = $('input').value.trim();
+  showErr('');
+  if (S.mode === 'intake') {
+    const st = curStep(); if (!st || !text) return;
+    if (st.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return showErr(S.T.bad_email);
+    $('input').value = ''; autoGrow(); return answer(text);
+  }
+  if (S.mode !== 'conversation' || S.busy || (!text && !S.pending.length)) return;
+  S.busy = true; $('send').disabled = true;
+  const atts = S.pending.splice(0);
+  try {
+    await api('POST', '/cs/messages', { ticket_id:S.ticket.id, body:text, attachments:atts });
+    if (bridge) bridge.call('event', { name: 'message_sent', ticket_id: String(S.ticket.id) });
+    $('input').value = ''; autoGrow(); $('pending').innerHTML = '';
+    await poll();
+  } catch (e) {
+    S.pending.unshift(...atts);
+    if (e.status === 409) { sys(S.T.closed); startIntake(); } else showErr(S.T.err);
+  } finally { S.busy = false; $('send').disabled = S.mode !== 'conversation' && S.mode !== 'intake'; }
+}
+$('input') && $('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); onSend(); } });
+
+// ===== 사진 첨부: 최대 1280px JPEG로 줄여서 전송 =====
+async function onFile(e) {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const att = await shrink(f).catch(() => null);
+  if (!att) return showErr(S.T.err);
+  if (isImageStep()) {
+    if (S.images.length >= 3) return;
+    S.images.push(att); bubble('me', S.T.sent_img, { images:[`data:${att.mime};base64,${att.data}`] }); return next();
+  }
+  if (S.mode === 'conversation' && S.pending.length < 3) {
+    S.pending.push(att);
+    const i = new Image(); i.src = `data:${att.mime};base64,${att.data}`; $('pending').appendChild(i);
+  }
+}
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      resolve({ filename:(file.name || 'image').replace(/\.\w+$/, '') + '.jpg', mime:'image/jpeg', data:cv.toDataURL('image/jpeg', 0.8).split(',')[1] });
+    };
+    img.onerror = reject; img.src = url;
+  });
+}
+
+init();
+</script>
+</body>
+</html>

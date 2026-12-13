@@ -1,0 +1,30 @@
+{
+  "name": "kdesk",
+  "version": "2.0.1",
+  "description": "K Desk — 게임 고객 문의(CS) 데스크. Cloudflare 무료 플랜에서 서버 없이 운영하는 오픈소스 Zendesk 대안",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev --local --test-scheduled --port 8787",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "typecheck": "tsc",
+    "test": "node tools/e2e.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "SETUP_CODE": {
+        "description": "설치 마법사에서 한 번 입력할 **설치 코드**예요. 아무 값이나 정해서 넣고 기억해 두세요 (예: `my-desk-2026`). 다른 사람이 먼저 관리자 계정을 만들지 못하게 막아 줘요."
+      }
+    }
+  }
+}

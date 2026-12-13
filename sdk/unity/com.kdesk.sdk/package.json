@@ -1,0 +1,19 @@
+{
+  "name": "com.kdesk.sdk",
+  "version": "2.0.1",
+  "displayName": "K Desk SDK",
+  "description": "K Desk in-game support SDK. Install(appId, deskUrl) · Login(userId, userAuthToken) · ShowConversation — opens the support chat in a native portrait WebView, with unread reply counts, events and push. Android / iOS.",
+  "unity": "2021.3",
+  "author": {
+    "name": "K Desk contributors"
+  },
+  "samples": [
+    {
+      "displayName": "Basic",
+      "description": "Install → login → support button with unread badge",
+      "path": "Samples~/Basic"
+    }
+  ],
+  "license": "MIT",
+  "documentationUrl": "https://github.com/dannykass/kdesk#unity-sdk"
+}

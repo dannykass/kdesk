@@ -1,0 +1,220 @@
+<!doctype html>
+<!-- K Desk 로그인 · 설치 마법사 · 초대 수락 · 비밀번호 복구 v2 (v2: 영어 기본 · 한국어 선택, 설치 언어 고르기) -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f1b33" />
+  <title>K Desk</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --accent: #2563eb; --line: #e3e6ea; --text: #1d2433; --muted: #6b7280; --danger: #b91c1c; --ok: #047857; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+      font: 15px/1.55 -apple-system, "Segoe UI", "Noto Sans KR", "Noto Sans JP", sans-serif; color: var(--text);
+      background: linear-gradient(160deg, #0f1b33 0%, #14284e 55%, #1e3a72 100%); }
+    .langsw { margin-top: 18px; text-align: center; font-size: 12px; color: var(--muted); }
+    .langsw a { color: var(--muted); text-decoration: none; } .langsw a.on { color: var(--accent, #2563eb); font-weight: 600; }
+    .box { width: 100%; max-width: 420px; background: #fff; border-radius: 14px; padding: 28px 28px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .logo img { width: 34px; height: 34px; }
+    .logo b { font-size: 20px; letter-spacing: -.2px; }
+    h1 { font-size: 17px; margin: 14px 0 4px; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
+    label small { font-weight: 400; color: var(--muted); }
+    input, textarea, select { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fff; }
+    input:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: var(--accent); }
+    button { width: 100%; margin-top: 18px; font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 11px; background: var(--accent); color: #fff; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 500; }
+    .err { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 1em; }
+    .links { margin-top: 14px; font-size: 13px; text-align: center; }
+    .links a { color: var(--accent); text-decoration: none; cursor: pointer; }
+    .code { font: 600 18px/1.4 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .5px; background: #f3f7ff; border: 1px dashed #93c5fd;
+      border-radius: 8px; padding: 12px; text-align: center; word-break: break-all; margin: 10px 0; }
+    ol { padding-left: 20px; margin: 8px 0 0; font-size: 14px; }
+    ol li { margin: 4px 0; }
+    .note { font-size: 12.5px; color: var(--muted); }
+    .hide { display: none; }
+    .steps { display: flex; gap: 6px; margin-bottom: 4px; }
+    .steps span { flex: 1; height: 4px; border-radius: 4px; background: #e3ebf7; }
+    .steps span.on { background: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo"><img src="/favicon.svg" alt="" /><b id="svc">K Desk</b></div>
+    <div id="view"><p class="sub">Loading…</p></div>
+    <div class="langsw"><a href="javascript:void 0" data-l="en">English</a> · <a href="javascript:void 0" data-l="ko">한국어</a></div>
+  </div>
+<script>
+// 화면 언어: 영어 기본, 한국어 선택 (localStorage kd_lang — 상담사 앱이 설치 언어·상담사 설정으로 맞춤). L(영어, 한국어)
+const KD_LANG = (() => { try { return localStorage.getItem('kd_lang') === 'ko' ? 'ko' : 'en'; } catch { return 'en'; } })();
+const L = (en, ko) => (KD_LANG === 'ko' ? ko : en);
+document.documentElement.lang = KD_LANG;
+(function () {   // 고정 HTML 문구: 영어 원문 → 한국어 (한국어 화면일 때만)
+  if (KD_LANG !== 'ko') return;
+  const KO = {"Loading…": "불러오는 중…"};
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode());) { const k = n.nodeValue.trim(); if (k && KO[k]) n.nodeValue = n.nodeValue.replace(k, KO[k]); }
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => ['placeholder', 'title', 'aria-label'].forEach((a) => { const v = el.getAttribute(a); if (v && KO[v.trim()]) el.setAttribute(a, KO[v.trim()]); }));
+  if (KO[document.title]) document.title = KO[document.title];
+})();
+
+const $ = (s) => document.querySelector(s);
+const setLang = (l, pick = true) => { try { localStorage.setItem('kd_lang', l); if (pick) localStorage.setItem('kd_lang_pick', l); } catch {} };
+document.querySelectorAll('.langsw a').forEach((a) => { a.classList.toggle('on', a.dataset.l === KD_LANG); a.onclick = () => { setLang(a.dataset.l); location.reload(); }; });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ERR = {
+  invalid_login: L("Wrong email or password.", "이메일 또는 비밀번호가 맞지 않아요."), locked: L("Too many failed sign-ins — locked for 15 minutes. Please try again later.", "로그인을 여러 번 실패해서 15분 동안 잠겼어요. 잠시 후 다시 시도해 주세요."),
+  password_too_short: L("Passwords must be at least 8 characters.", "비밀번호는 8자 이상이어야 해요."), password_too_long: L("The password is too long.", "비밀번호가 너무 길어요."), bad_email: L("Check the email format.", "이메일 형식을 확인해 주세요."),
+  service_required: L("Enter the service (game) name.", "서비스(게임) 이름을 써 주세요."), bad_setup_code: L("Wrong setup code. Enter the SETUP_CODE you set when deploying.", "설치 코드가 맞지 않아요. 배포할 때 정한 SETUP_CODE 를 넣어 주세요."),
+  already_setup: L("Setup is already done. Please sign in.", "이미 설치가 끝났어요. 로그인해 주세요."), invalid_link: L("The link has expired or was already used. Ask an admin for a new link.", "링크가 만료됐거나 이미 사용됐어요. 관리자에게 새 링크를 요청해 주세요."),
+  bad_recovery: L("Wrong recovery code or email.", "복구 코드나 이메일이 맞지 않아요."), mismatch: L("The two passwords don't match.", "비밀번호 두 칸이 서로 달라요."),
+};
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'error');
+  return j;
+}
+function form(html, onSubmit) {
+  $('#view').innerHTML = html;
+  const f = $('#view form');
+  if (f) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; $('#err').textContent = '';
+    try { await onSubmit(Object.fromEntries(new FormData(f))); }
+    catch (err) { $('#err').textContent = ERR[err.message] || L("Something went wrong (", "문제가 생겼어요 (") + err.message + L("). Please try again.", "). 다시 시도해 주세요."); btn.disabled = false; }
+  };
+  const first = $('#view input'); if (first) first.focus();
+  const sl = $('#sLang'); if (sl) sl.onchange = () => { setLang(sl.value); location.reload(); };
+}
+const goApp = () => { location.href = '/'; };
+
+/* ── 설치 마법사 ── */
+function setup(state) {
+  form(`<div class="steps"><span class="on"></span><span></span></div>
+    <h1>${L("K Desk setup", "K Desk 설치")}</h1><p class="sub">${L("Set an admin account and your service name to get started.", "관리자 계정과 서비스 이름만 정하면 바로 시작할 수 있어요.")}</p>
+    <form>
+      <label>${L("Language", "언어")} <small>${L("for the agent screens · you can change it later", "상담사 화면 · 나중에 바꿀 수 있어요")}</small></label><select name="lang" id="sLang"><option value="en">English</option><option value="ko" ${KD_LANG === 'ko' ? 'selected' : ''}>한국어</option></select>
+      ${state.setup_code_required ? `<label>${L("Setup code", "설치 코드")} <small>${L("The SETUP_CODE you set when deploying", "배포할 때 정한 SETUP_CODE")}</small></label><input name="setup_code" required autocomplete="off">` : ''}
+      <label>${L("Service (game) name", "서비스(게임) 이름")}</label><input name="service" required placeholder="${L("e.g. My Game", "예: My Game")}" maxlength="60">
+      <label>${L("Service description", "서비스 소개")} <small>${L("(optional · used by AI replies)", "(선택 · AI 답장에 참고)")}</small></label><textarea name="about" rows="2" placeholder="${L("e.g. A fantasy collectible mobile RPG. Paid currency: diamonds.", "예: 판타지 수집형 모바일 RPG. 유료 재화는 다이아.")}"></textarea>
+      <label>${L("Your name", "내 이름")}</label><input name="name" required placeholder="${L("e.g. Alex Kim", "예: 홍길동")}" maxlength="40">
+      <label>${L("Admin email", "관리자 이메일")} <small>${L("Your sign-in ID", "로그인 아이디")}</small></label><input name="email" type="email" required autocomplete="username">
+      <label>${L("Password", "비밀번호")} <small>${L("8+ characters", "8자 이상")}</small></label><input name="password" type="password" required minlength="8" autocomplete="new-password">
+      <label>${L("Confirm password", "비밀번호 확인")}</label><input name="password2" type="password" required minlength="8" autocomplete="new-password">
+      <button type="submit">${L("Install", "설치하기")}</button><div class="err" id="err"></div>
+    </form>
+    ${state.setup_code_required ? '' : L("<p class=\"note\">⚠️ No setup code (SETUP_CODE) is set, so anyone who knows this address can become the first admin. Finish setup now.</p>", "<p class=\"note\">⚠️ 설치 코드(SETUP_CODE)가 설정되지 않아 이 주소를 아는 누구나 처음 관리자가 될 수 있어요. 지금 바로 설치를 끝내 주세요.</p>")}`,
+  async (v) => {
+    if (v.password !== v.password2) throw new Error('mismatch');
+    const r = await post('/auth/setup', v);
+    setLang(v.lang === 'ko' ? 'ko' : 'en', false);
+    done(r.recovery_code, v.service);
+  });
+}
+function done(code, service) {
+  // (설치 언어는 setup 에서 저장)
+  $('#svc').textContent = service || 'K Desk';
+  $('#view').innerHTML = `<div class="steps"><span class="on"></span><span class="on"></span></div>
+    <h1>${L("Setup complete 🎉", "설치 완료 🎉")}</h1>
+    <p class="sub">${L("Write down the", "아래")} <b>${L("recovery code", "복구 코드")}</b>${L("below and keep it safe. It's the only way back in if you forget the admin password. It won't be shown again.", "를 꼭 따로 적어 두세요. 관리자 비밀번호를 잊었을 때 이것으로만 다시 들어올 수 있어요. 다시 보여 주지 않아요.")}</p>
+    <div class="code" id="code">${esc(code)}</div>
+    <button type="button" class="ghost" id="copy">${L("Copy recovery code", "복구 코드 복사")}</button>
+    <p class="sub" style="margin-top:16px">${L("Next steps", "다음 할 일")}</p>
+    <ol>
+      <li><b>${L("Developers", "개발")}</b> ${L("tab → Test tools →", "탭 → 테스트 도구의")} <b>${L("Open chat", "채팅 화면 열기")}</b>${L("to see the user's screen", "로 유저 화면 확인")}</li>
+      <li><b>${L("Settings → Agents", "설정 → 에이전트")}</b>${L("to invite teammates (copy and send the link)", "에서 팀원 초대 (링크 복사해서 전달)")}</li>
+      <li><b>${L("Developers", "개발")}</b> ${L("tab:", "탭의")} <b>${L("Integration guide", "연동 가이드")}</b>${L("→ send it to your game developers", "를 게임 개발자에게 전달")}</li>
+      <li>${L("(optional) Add a Claude API key and turn on AI drafts", "(선택) Claude API 키를 넣고 AI 초안 켜기")}</li>
+    </ol>
+    <button type="button" id="go">${L("Start using K Desk", "K Desk 시작하기")}</button>`;
+  $('#copy').onclick = () => navigator.clipboard.writeText(code).then(() => { $('#copy').textContent = L("Copied ✓", "복사했어요 ✓"); });
+  $('#go').onclick = goApp;
+}
+
+/* ── 로그인 ── */
+function login() {
+  form(`<h1>${L("Sign in", "로그인")}</h1><p class="sub">${L("Sign in with your agent account.", "상담사 계정으로 들어가요.")}</p>
+    <form>
+      <label>${L("Email", "이메일")}</label><input name="email" type="email" required autocomplete="username">
+      <label>${L("Password", "비밀번호")}</label><input name="password" type="password" required autocomplete="current-password">
+      <button type="submit">${L("Sign in", "로그인")}</button><div class="err" id="err"></div>
+    </form>
+    <div class="links"><a id="forgot">${L("Forgot password", "비밀번호를 잊었어요")}</a></div>`,
+  async (v) => { await post('/auth/login', v); goApp(); });
+  $('#forgot').onclick = forgot;
+}
+function forgot() {
+  $('#view').innerHTML = `<h1>${L("Forgot password", "비밀번호를 잊었어요")}</h1>
+    <p class="sub"><b>${L("Teammates", "팀원")}</b>${L(": ask an admin for a 'password reset link' (Settings → Agents).", "이라면 관리자에게 '비밀번호 재설정 링크'를 요청하세요 (설정 → 에이전트).")}</p>
+    <p class="sub"><b>${L("Admin", "관리자")}</b>${L(": reset it with the recovery code you got at setup.", "라면 설치할 때 받은 복구 코드로 다시 정할 수 있어요.")}</p>
+    <button type="button" id="rec">${L("Reset with recovery code", "복구 코드로 재설정")}</button>
+    <div class="links"><a id="back">${L("Back to sign in", "로그인으로 돌아가기")}</a></div>`;
+  $('#rec').onclick = recover; $('#back').onclick = login;
+}
+function recover() {
+  form(`<h1>${L("Reset with recovery code", "복구 코드로 재설정")}</h1><p class="sub">${L("Set a new password for the admin account. A new recovery code is issued.", "관리자 계정의 비밀번호를 새로 정해요. 복구 코드는 새로 발급돼요.")}</p>
+    <form>
+      <label>${L("Admin email", "관리자 이메일")}</label><input name="email" type="email" required autocomplete="username">
+      <label>${L("recovery code", "복구 코드")}</label><input name="recovery_code" required autocomplete="off">
+      <label>${L("New password", "새 비밀번호")} <small>${L("8+ characters", "8자 이상")}</small></label><input name="password" type="password" required minlength="8" autocomplete="new-password">
+      <button type="submit">${L("Reset", "재설정")}</button><div class="err" id="err"></div>
+    </form>
+    <div class="links"><a id="back">${L("Back to sign in", "로그인으로 돌아가기")}</a></div>`,
+  async (v) => {
+    const r = await post('/auth/recover', v);
+    $('#view').innerHTML = `<h1>${L("Password changed", "비밀번호를 바꿨어요")}</h1><p class="sub">${L("Your new recovery code. The old code no longer works. Write it down.", "새 복구 코드예요. 이전 코드는 이제 쓸 수 없어요. 꼭 적어 두세요.")}</p>
+      <div class="code">${esc(r.recovery_code)}</div><button type="button" id="go">${L("Go to K Desk", "K Desk 로 가기")}</button>`;
+    $('#go').onclick = goApp;
+  });
+  $('#back').onclick = login;
+}
+
+/* ── 초대·재설정 링크 ── */
+async function invite(token) {
+  const r = await fetch('/auth/invite?token=' + encodeURIComponent(token));
+  const info = await r.json().catch(() => ({}));
+  if (!r.ok) { $('#view').innerHTML = `<h1>${L("This link can't be used", "링크를 쓸 수 없어요")}</h1><p class="sub">${ERR.invalid_link}</p><div class="links"><a href="/login">${L("Back to sign in", "로그인 화면으로")}</a></div>`; return; }
+  form(`<h1>${info.reset ? L("Set a new password", "새 비밀번호 정하기") : L("Welcome to the team 👋", "팀에 오신 걸 환영해요 👋")}</h1>
+    <p class="sub">${esc(info.email)} ${L("— set the", "계정의")} ${info.reset ? L("new password", "새 비밀번호를") : L("password", "비밀번호를")} ${L("for this account.", "정해 주세요.")}</p>
+    <form>
+      ${info.reset ? '' : `<label>${L("Name", "이름")}</label><input name="name" value="${esc(info.name)}" maxlength="40">`}
+      <label>${L("Password", "비밀번호")} <small>${L("8+ characters", "8자 이상")}</small></label><input name="password" type="password" required minlength="8" autocomplete="new-password">
+      <label>${L("Confirm password", "비밀번호 확인")}</label><input name="password2" type="password" required minlength="8" autocomplete="new-password">
+      <button type="submit">${info.reset ? L("Save and sign in", "저장하고 로그인") : L("Get started", "시작하기")}</button><div class="err" id="err"></div>
+    </form>`,
+  async (v) => {
+    if (v.password !== v.password2) throw new Error('mismatch');
+    await post('/auth/invite', { token, name: v.name, password: v.password });
+    history.replaceState(null, '', '/login'); goApp();
+  });
+}
+
+(async function start() {
+  const token = (location.hash.match(/invite=([\w-]+)/) || [])[1];
+  let state = {};
+  try { state = await (await fetch('/auth/state')).json(); } catch {}
+  // 처음 오는 브라우저는 설치 언어를 따름 (직접 고른 언어가 있으면 그대로)
+  let picked = null; try { picked = localStorage.getItem('kd_lang_pick'); } catch {}
+  if (!picked && (state.ui_lang === 'ko' ? 'ko' : 'en') !== KD_LANG) { setLang(state.ui_lang === 'ko' ? 'ko' : 'en', false); try { if (localStorage.getItem('kd_lang') !== KD_LANG) return location.reload(); } catch {} }
+  if (state.service) { $('#svc').textContent = state.service; document.title = state.service + ' · K Desk'; }
+  if (!state.db_ready) {
+    $('#view').innerHTML = `<h1>${L("Getting ready", "준비 중이에요")}</h1><p class="sub">${L("If you just deployed, the database may still be being created. Refresh in about a minute.", "방금 배포했다면 데이터베이스를 만드는 중일 수 있어요. 1분쯤 뒤에 새로고침해 주세요.")}</p>
+      <p class="note">${L("If this screen stays, check that the deploy command (npm run deploy) finished successfully — the DB migration runs at the end.", "계속 이 화면이면 배포 명령(npm run deploy)이 끝까지 성공했는지 확인해 주세요 — 마지막에 DB 마이그레이션이 실행돼요.")}</p>
+      <button type="button" onclick="location.reload()">${L("Refresh", "새로고침")}</button>`;
+    return;
+  }
+  if (token) return invite(token);
+  if (state.setup_needed) return setup(state);
+  // 이미 로그인돼 있으면 바로 앱으로
+  const me = await fetch('/api/me').catch(() => null);
+  if (me && me.ok) return goApp();
+  login();
+})();
+</script>
+</body>
+</html>

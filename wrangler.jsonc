@@ -1,0 +1,38 @@
+// K Desk — Cloudflare Workers 설정
+// 리소스 ID 는 적지 않아도 돼요. 처음 배포할 때 D1 · KV · 큐가 내 Cloudflare 계정에 자동으로 만들어져요.
+// 이름을 바꾸고 싶으면 name 과 database_name · queue 이름만 바꾸세요.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kdesk",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/auth/*", "/cs/*", "/dev/*", "/avatars/*", "/admin/api/*"]
+  },
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+
+  // 티켓·대화·설정이 저장되는 DB
+  "d1_databases": [{ "binding": "DB", "database_name": "kdesk", "migrations_dir": "migrations" }],
+  // 첨부 파일·프로필 아이콘 (무료 플랜 OK). R2 를 쓰려면 아래 r2_buckets 줄의 주석을 풀면 자동으로 R2 를 써요
+  "kv_namespaces": [{ "binding": "FILES_KV" }],
+  // "r2_buckets": [{ "binding": "FILES", "bucket_name": "kdesk-files" }],
+  // AI 초안 · 답장 알림을 뒤에서 처리하는 큐
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "kdesk-jobs" }],
+    "consumers": [{ "queue": "kdesk-jobs", "max_batch_size": 5, "max_concurrency": 3, "max_retries": 5, "max_batch_timeout": 1 }]
+  },
+  // 15분마다: 답이 없는 문의 자동 해결 · 오래된 해결 문의 종료
+  "triggers": { "crons": ["*/15 * * * *"] },
+
+  "vars": {
+    "ENVIRONMENT": "production",
+    "AI_MODEL": "claude-sonnet-5-5",          // AI 초안 모델 (gpt- 로 시작하면 OpenAI)
+    "AI_CLASSIFY_MODEL": "claude-haiku-5-5",  // 자동 답장 판단용 (싼 모델)
+    "TEST_TOOLS": "true"                      // 관리자 테스트 도구 (테스트 문의·채팅 화면 미리보기). 끄려면 "false"
+  }
+  // 비밀값(AI 키 등)은 설치 후 상담사 앱 > 개발 탭에서 넣어요. (wrangler secret put 으로 넣어도 되고, 그게 우선)
+}

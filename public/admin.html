@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<!-- K Desk 채팅 SDK 설정 v2 (v2: 영어 기본 · 한국어 선택) — 문의 화면 문구 · 문의 유형·질문 · AI 자동 답장 · 답장 알림 문구 · 프로필 아이콘 (상담사 앱 설정 탭 안에 들어감) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K Desk Chat SDK settings</title>
+<style>
+body{font:14px/1.5 system-ui,'Malgun Gothic',sans-serif;margin:0;background:#f4f5f7;color:#222}
+header{background:#0f1b33;color:#fff;position:sticky;top:0;z-index:5}
+.hin{max-width:min(98vw,2200px);margin:0 auto;padding:0 20px;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:12px}
+header h1{font-size:16px;margin:0;flex:1}
+.shell{max-width:min(98vw,2200px);margin:20px auto;padding:0 20px;display:flex;gap:20px;align-items:flex-start;box-sizing:border-box}
+nav{width:200px;flex:none;background:#fff;border-radius:12px;padding:10px 8px;box-shadow:0 1px 3px #0001;position:sticky;top:76px}
+nav a{display:block;padding:9px 12px;border-radius:8px;color:#333;text-decoration:none;margin-bottom:2px}
+nav a:hover{background:#f1f3f7} nav a.on{background:#e8f0fe;color:#2563eb;font-weight:600}
+nav a small{display:block;color:#889;font-weight:400;font-size:12px}
+main{flex:1;min-width:0}
+.view{display:none} .view.on{display:block}
+section{background:#fff;border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px #0001}
+h2{font-size:15px;margin:0 0 4px} h3{font-size:14px;margin:0 0 6px} p.d{margin:0 0 12px;color:#667}
+label.sw{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+.hint{color:#667;font-size:12.5px;margin:0 0 8px} .hint a{color:#2563eb}
+textarea,input[type=text],select{width:100%;box-sizing:border-box;border:1px solid #cdd2dc;border-radius:6px;padding:6px 8px;font:inherit;background:#fff}
+textarea{min-height:34px;resize:vertical;overflow:hidden;line-height:1.45}
+table.t{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+table.t th{background:#eef1f6;text-align:left;font-weight:600;padding:7px 8px;border:1px solid #dfe3ea;font-size:13px}
+table.t td{padding:5px;border:1px solid #e6e9ef;vertical-align:top}
+table.t th.sec{background:#0f1b33;color:#fff}
+table.t .w-id{width:150px} table.t .w-act{width:104px} table.t .w-s{width:90px}
+.ib{border:1px solid #cdd2dc;background:#fff;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:13px}
+.ib:hover{background:#f1f3f7} .ib.del{color:#c62828}
+button.add{margin-top:10px;border:1px dashed #9aa5bd;background:#fafbfd;color:#2563eb;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+button.save{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:8px 22px;font-size:14px;cursor:pointer}
+code{color:#556;font-size:12.5px}
+p.d a{color:#2563eb}
+.sub{background:#f7f8fb}
+details{margin:2px 0} summary{cursor:pointer;color:#2563eb;font-size:13px;padding:2px 0}
+.grid{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;align-items:start;margin:6px 0} .grid code{padding-top:7px}
+.card{border:1px solid #e1e4ea;border-radius:10px;padding:12px 14px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.row>.grow{flex:1;min-width:160px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px} .tabs button{border:1px solid #cdd2dc;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit}
+.tabs button.on{background:#0f1b33;color:#fff;border-color:#0f1b33}
+#msg{font-size:13px} .ok{color:#8ff0b0}.bad{color:#ffb3b3}
+#dirty{font-size:13px;color:#ffd77a;display:none}
+small{color:#889} .badge{display:inline-block;background:#e8f0fe;color:#2563eb;border-radius:10px;padding:0 8px;font-size:12px}
+@media (max-width:860px){
+  .shell{display:block;padding:0 10px}
+  nav{width:auto;position:sticky;top:56px;z-index:4;display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;border-radius:0}
+  nav a{white-space:nowrap;margin:0} nav a small{display:none}
+  table.t{min-width:760px} .tw{overflow-x:auto}
+}
+.top{display:flex;align-items:center;gap:18px}
+.top .brand{font-weight:700;font-size:15px;white-space:nowrap}
+.top .nav a{color:#cddcf5;text-decoration:none;margin-right:12px;font-size:14px;white-space:nowrap}
+.top .nav a.on{color:#fff;font-weight:600}
+.top .who{color:#a8b9d6;font-size:12px;white-space:nowrap}
+.top .sp{flex:1}
+button.save:disabled{opacity:.45;cursor:default}
+button.pvb{background:transparent;color:#fff;border:1px solid #4d6290;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+button.pvb.on{background:#fff;color:#0f1b33}
+#pv{display:none;position:fixed;right:16px;top:72px;bottom:16px;width:390px;background:#fff;border-radius:14px;box-shadow:0 4px 20px #0003;z-index:6;flex-direction:column;overflow:hidden}
+body.pv #pv{display:flex}
+body.pv .shell{margin-right:420px}
+#pv .pvh{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #eee;font-size:13px}
+#pv .pvh b{flex:1}
+#pv .pvh button{border:1px solid #cdd2dc;background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px}
+#pv .pvh button.on{background:#0f1b33;color:#fff;border-color:#0f1b33}
+#pv iframe{flex:1;border:0;width:100%}
+#pv .pvf{padding:8px 12px;font-size:12px;color:#889;border-top:1px solid #eee}
+.blocked{max-width:520px;margin:80px auto;background:#fff;border-radius:12px;padding:28px;text-align:center;box-shadow:0 1px 3px #0001}
+@media (max-width:1200px){ body.pv .shell{margin-right:auto} #pv{left:16px;width:auto;top:auto;height:70vh} }
+@media (max-width:860px){ .top .nav, .top .who{display:none} }
+@media (max-width:760px){ .embed .shell{padding:0 8px 80px} input,select,textarea{font-size:16px} .tabs button{padding:8px 12px} }
+/* 상담사 앱 안에 내장될 때 상단 바 전체를 숨김. 미리보기·저장 버튼은 바깥(설정 탭 줄)에 있고 postMessage 로 연결 */
+.embed header{display:none}
+.embed #pv{top:12px}
+.embed .shell{padding-top:12px}
+.gl{display:grid;grid-template-columns:130px 1fr;gap:8px 10px;align-items:start;margin-top:8px}
+.gl > b{font-size:13px;padding-top:6px}
+.gl small{display:block;color:#889;margin-top:3px}
+</style></head><body>
+<header><div class="hin top">
+  <span class="brand">K Desk</span>
+  <span class="nav"><a href="/#/">Tickets</a><a href="/#/reports">Reports</a><a href="/#/settings">Settings</a><a href="/admin" class="on">Chat SDK settings</a></span>
+  <span class="sp"></span>
+  <span id="dirty">● Unsaved changes</span><span id="msg"></span>
+  <button class="pvb" id="pvBtn" type="button">Preview</button>
+  <button class="save" id="save" disabled title="Ctrl/⌘ + S">Save</button>
+  <span class="who" id="who"></span>
+</div></header>
+<div id="pv"><div class="pvh"><b>Chat screen preview</b><span id="pvLangs"></span><button type="button" id="pvReload">↻</button></div>
+<iframe id="pvFrame" title="Chat screen preview"></iframe>
+<div class="pvf">Unsaved changes show here right away. Submitting in the preview doesn't create a real ticket.</div></div>
+<div class="shell">
+<nav>
+  <a href="#header" data-view="header">Header<small>Title · notice · welcome</small></a>
+  <a href="#cats" data-view="cats">Inquiry categories<small>Add · delete · order</small></a>
+  <a href="#ques" data-view="ques">Questions<small>Questions · options per category</small></a>
+  <a href="#auto" data-view="auto">AI auto-reply<small>Instructions · actions · AI drafts</small></a>
+  <a href="#reply" data-view="reply">Auto-reply texts<small>Fixed texts · per language</small></a>
+  <a href="#push" data-view="push">Reply push<small>FCM · APNs · webhook</small></a>
+  <a href="#avatars" data-view="avatars">Profile icons<small>Bot and agent images</small></a>
+<a href="#etc" data-view="etc">Other texts<small>Buttons · notices</small></a>
+</nav>
+<main>
+<div class="view" data-view="header"><section><h2>Header</h2><p class="d">The top of the chat screen and the welcome message. Defaults are filled in; edit them to use your own.</p><div class="tw" id="vHeader"></div></section></div>
+<div class="view" data-view="cats"><section><h2>Inquiry categories</h2><p class="d">The first choice buttons in the chat screen, shown top to bottom. <b>Tag</b> is the English name used to classify tickets: lowercase letters, digits and _ only. To change it, click <b>Rename tag</b>on its row (existing tickets, macros and AI instructions are updated too, and apps that open chat with the old tag still land here). The name here becomes the category name in the agent app. Add questions in the <a href="#ques" style="color:#2563eb">Questions</a> menu.</p><div class="tw" id="vCats"></div></section></div>
+<div class="view" data-view="ques"><section><h2>Questions</h2><p class="d">Pick a category to see its questions in order. For choice questions, open 'Details' to add or remove options. The email question is added at the end automatically.</p><div class="tabs" id="qTabs"></div><div class="tw" id="vQues"></div></section></div>
+<div class="view" data-view="auto">
+<section><h2>AI</h2><p class="d">When a user writes, Claude leaves a draft reply as an internal note in the agent app. Agents edit and send it, or write <code>/ai how to revise</code>in an internal note to have it rewritten. Edit the FAQ and reply guide the AI uses in <a href="/#/settings">Settings &gt; AI knowledge base</a>.</p><label class="sw"><input type="checkbox" id="aiDraft"> Use AI draft replies</label>
+<div class="gl"><b>Create drafts</b><div><select id="aiDraftMode"><option value="manual">Only when an agent clicks 'Create AI draft' (recommended · saves cost)</option><option value="auto">Automatically for every user message</option></select><small>Auto-reply instruction checks (can't log in, unclear request, etc.) always run automatically. Checks use a cheap model (Haiku); only drafting uses the larger model.</small></div></div>
+<div class="gl"><b>General reply instructions</b><div><textarea id="aiGuide" rows="5" placeholder="모든 AI 답장(초안·자동 발송)에 항상 적용돼요. 예)&#10;- 일본어는 です·ます체, 과한 경어는 피하기&#10;- '보상 지급'이라는 표현 대신 '확인 후 안내'라고 쓰기&#10;- 답변은 5줄 안쪽으로"></textarea><small>Rules that always apply: tone, phrases to avoid, length. Write them in any language.</small></div></div></section>
+<section><h2>AI auto-reply instructions</h2><p class="d">For each situation, decide <b>when (When)</b> the AI should act and <b>how to reply (Reply like this)</b>. There are three actions.<br>
+<b>Send automatically</b>: sent right away without agent review (only when 'Use auto-send' below is on). · <b>Draft only</b>: leaves a draft written by the instruction for an agent to review and send. · <b>Don't reply</b>: no draft, only tags and priority (spam etc.).<br>
+Inquiries the AI thinks need an agent, or that are linked to an incident, are never sent automatically. <b>By category</b> rules send a fixed text as soon as an inquiry has that category (text in <a href="#reply">Auto-reply texts</a>).</p>
+<label class="sw"><input type="checkbox" id="arOn"> Use auto-send (off: 'Send automatically' instructions pause; 'Draft only' and 'Don't reply' keep working)</label><div id="vRules"></div></section>
+</div>
+<div class="view" data-view="reply"><section><h2>Auto-reply texts</h2><p class="d">Write freely per rule and language. Line breaks are kept. Variables: <code>{ticket}</code> inquiry number · <code>{category}</code> category name. For category rules, if a language is empty, English and then Korean are sent instead. AI-decides rules use it only when 'Use fixed text' is on; if empty, AI text is used instead.</p><div id="vReply"></div></section></div>
+<div class="view" data-view="push"><section><h2>Reply push</h2><p class="d">The notification text sent to the user when an agent (or an auto-reply) answers. How it is sent (FCM · APNs direct / webhook / CleverTap) is set in <b>Developers tab > App integration > Reply notifications</b>. With CleverTap events, the text comes from the CleverTap campaign, so this text isn't used. It shows on the lock screen, so don't include the reply itself.</p>
+<label class="sw"><input type="checkbox" id="pushOn"> Use reply push</label>
+<div class="grid"><code>Deep link</code><input type="text" id="pushDl" placeholder="e.g. mygame://kdesk (address that opens the chat screen in the app)"></div><div id="pushTexts"></div></section></div>
+<div class="view" data-view="avatars"><section><h2>Profile icons</h2><p class="d">Bot and agent images shown left of the chat bubbles. The bot is <b>bot</b>; agents use the <b>lowercase English</b>of the name shown on their bubbles (e.g. Mina → mina). Uploaded images are center-cropped to a square, resized to 256px and <b>applied immediately</b>(regardless of the 'Save' button above). Apps pick them up within a minute. Without an image, the first letter of the name is shown in a circle.</p><div id="vAvatars"></div></section></div>
+<div class="view" data-view="etc"><section><h2>Other texts</h2><p class="d">Remaining texts such as button names, the confirmation screen and error notices. Defaults are filled in; edit them to use your own. Clear a field to go back to the default.</p><div class="tw" id="vEtc"></div></section></div>
+</main>
+</div>
+<script>
+// 화면 언어: 영어 기본, 한국어 선택 (localStorage kd_lang — 상담사 앱이 설치 언어·상담사 설정으로 맞춤). L(영어, 한국어)
+const KD_LANG = (() => { try { return localStorage.getItem('kd_lang') === 'ko' ? 'ko' : 'en'; } catch { return 'en'; } })();
+const L = (en, ko) => (KD_LANG === 'ko' ? ko : en);
+document.documentElement.lang = KD_LANG;
+(function () {   // 고정 HTML 문구: 영어 원문 → 한국어 (한국어 화면일 때만)
+  if (KD_LANG !== 'ko') return;
+  const KO = {"Remaining texts such as button names, the confirmation screen and error notices. Defaults are filled in; edit them to use your own. Clear a field to go back to the default.": "버튼 이름, 확인 화면, 오류 안내 같은 나머지 문구예요. 기본 문구가 채워져 있고, 고치면 그 문구를 써요. 기본 문구로 되돌리려면 칸을 비우세요.", "Other texts": "기타 문구", "(regardless of the 'Save' button above). Apps pick them up within a minute. Without an image, the first letter of the name is shown in a circle.": "돼요 (위의 '저장' 버튼과 상관없음). 앱에는 최대 1분 안에 반영돼요. 이미지가 없으면 이름 첫 글자 원으로 표시돼요.", "applied immediately": "올리는 즉시 적용", "of the name shown on their bubbles (e.g. Mina → mina). Uploaded images are center-cropped to a square, resized to 256px and": "예요 (예: Mina → mina). 이미지를 올리면 가운데를 정사각형으로 잘라 256px로 줄여서 저장하고,", "lowercase English": "영문 소문자", "; agents use the": ", 상담원은 말풍선에 표시되는 이름의", "Bot and agent images shown left of the chat bubbles. The bot is": "채팅 화면 말풍선 왼쪽에 보이는 봇·상담원 이미지예요. 봇은", "Profile icons": "프로필 아이콘", "e.g. mygame://kdesk (address that opens the chat screen in the app)": "예) mygame://cs (앱에서 채팅 화면을 여는 주소)", "Deep link": "딥링크", "Use reply push": "답장 알림 푸시 사용", ". With CleverTap events, the text comes from the CleverTap campaign, so this text isn't used. It shows on the lock screen, so don't include the reply itself.": "에서 정해요. CleverTap 이벤트 방식이면 문구는 CleverTap 캠페인에서 정하므로 이 문구는 쓰이지 않아요. 잠금 화면에 보이니 답장 내용은 넣지 않아요.", "Developers tab > App integration > Reply notifications": "개발 탭 > 게임 연동 > 답장 알림", "The notification text sent to the user when an agent (or an auto-reply) answers. How it is sent (FCM · APNs direct / webhook / CleverTap) is set in": "상담사(또는 자동 답장)가 답하면 유저에게 보내는 알림 문구예요. 보내는 방식(FCM·APNs 직접 / 웹훅 / CleverTap)은", "Reply push": "답장 알림 푸시", "category name. For category rules, if a language is empty, English and then Korean are sent instead. AI-decides rules use it only when 'Use fixed text' is on; if empty, AI text is used instead.": "문의 유형 이름. 문의 유형 지정형은 해당 언어 문구가 비어 있으면 영어 → 한국어 순서로 대신 보내요. AI 판단형은 ‘고정 문구 사용’을 켰을 때만 쓰이고, 비어 있으면 AI 문구로 대신해요.", "inquiry number ·": "문의 번호 ·", "Write freely per rule and language. Line breaks are kept. Variables:": "규칙별·언어별로 자유롭게 써요. 줄바꿈 그대로 보내요. 변수:", "Auto-reply texts": "자동 답장 문구", "Use auto-send (off: 'Send automatically' instructions pause; 'Draft only' and 'Don't reply' keep working)": "자동 발송 사용 (끄면 '자동 발송' 지침은 쉬고, '초안만'·'답장 안 함' 지침은 계속 동작)", "rules send a fixed text as soon as an inquiry has that category (text in": "은 그 유형으로 접수되면 고정 문구를 바로 보내요 (문구는", "By category": "문의 유형 지정형", "Inquiries the AI thinks need an agent, or that are linked to an incident, are never sent automatically.": "AI가 상담원 확인이 필요하다고 판단하거나 장애로 묶인 문의는 자동 발송하지 않아요.", ": no draft, only tags and priority (spam etc.).": ": 초안 없이 태그·우선순위만 붙여요 (스팸 등).", "Don't reply": "답장 안 함", ": leaves a draft written by the instruction for an agent to review and send. ·": ": 지침대로 쓴 초안을 남기고 상담사가 확인해 보내요. ·", "Draft only": "초안만", ": sent right away without agent review (only when 'Use auto-send' below is on). ·": ": 상담사 확인 없이 바로 보내요 (아래 '자동 발송 사용'이 켜져 있을 때만). ·", "Send automatically": "자동 발송", ". There are three actions.": "를 정해요. 처리 방식은 세 가지예요.", "how to reply (Reply like this)": "어떻게 답할지(이렇게 답장)", "the AI should act and": "알아보고", "when (When)": "언제(이럴 때)", "For each situation, decide": "상황별로 AI가", "AI auto-reply instructions": "AI 자동 답장 지침", "Rules that always apply: tone, phrases to avoid, length. Write them in any language.": "말투, 쓰지 말아야 할 표현, 길이처럼 상황과 상관없이 지킬 규칙을 써요. 한국어로 써도 돼요.", "General reply instructions": "공통 답변 지침", "Auto-reply instruction checks (can't log in, unclear request, etc.) always run automatically. Checks use a cheap model (Haiku); only drafting uses the larger model.": "자동 답장 지침 판단(로그인 불가·내용 불명 등)은 어느 쪽이든 항상 자동으로 해요. 판단은 저렴한 모델(Haiku)로 하고, 초안 작성만 비싼 모델을 써요.", "Automatically for every user message": "유저 메시지마다 자동으로", "Only when an agent clicks 'Create AI draft' (recommended · saves cost)": "상담사가 'AI 초안 만들기'를 누를 때만 (권장 · 비용 절약)", "Create drafts": "초안 만들기", "Use AI draft replies": "AI 답변 초안 사용", ".": "에서 고쳐요.", "Settings > AI knowledge base": "설정 > AI 지식 베이스", "in an internal note to have it rewritten. Edit the FAQ and reply guide the AI uses in": "을 써서 다시 쓰게 할 수 있어요. AI가 참고하는 FAQ·답변 가이드는", "/ai how to revise": "/ai 수정 방향", "When a user writes, Claude leaves a draft reply as an internal note in the agent app. Agents edit and send it, or write": "유저 메시지가 오면 Claude가 답변 초안을 상담사 앱에 내부 메모로 남겨요. 상담사는 초안을 고쳐 보내거나, 내부 메모에", "Pick a category to see its questions in order. For choice questions, open 'Details' to add or remove options. The email question is added at the end automatically.": "문의 유형을 고르면 그 유형의 질문 순서가 보여요. 선택지형 질문은 ‘상세’를 열어 선택지를 추가·삭제해요. 이메일 질문은 자동으로 마지막에 붙어요.", "Questions": "질문", "menu.": "메뉴에서 추가해요.", "on its row (existing tickets, macros and AI instructions are updated too, and apps that open chat with the old tag still land here). The name here becomes the category name in the agent app. Add questions in the": "을 눌러요 (기존 티켓·매크로·AI 지침도 함께 바뀌고, 게임이 옛 태그명으로 열어도 이어져요). 여기 한국어 이름이 상담원 앱의 유형 이름이 돼요. 질문은", "Rename tag": "태그명 변경", "is the English name used to classify tickets: lowercase letters, digits and _ only. To change it, click": "은 티켓 분류에 쓰이는 영문 이름으로 영문 소문자·숫자·_ 만 써요. 바꾸려면 줄의", "Tag": "태그명", "The first choice buttons in the chat screen, shown top to bottom.": "채팅 화면 첫 선택 버튼이에요. 위에서 아래 순서대로 보여요.", "Inquiry categories": "문의 유형", "The top of the chat screen and the welcome message. Defaults are filled in; edit them to use your own.": "채팅 화면 위쪽과 첫 인사 문구예요. 기본 문구가 채워져 있고, 고치면 그 문구를 써요.", "Header": "헤더", "Buttons · notices": "버튼 · 안내 문구", "Bot and agent images": "봇·상담원 이미지", "FCM · APNs · webhook": "FCM · APNs · 웹훅", "Fixed texts · per language": "고정 문구 · 언어별", "Instructions · actions · AI drafts": "지침 · 처리 방식 · AI 초안", "AI auto-reply": "AI 자동 답장", "Questions · options per category": "유형별 질문 · 선택지", "Add · delete · order": "추가 · 삭제 · 순서", "Title · notice · welcome": "제목 · 안내 · 첫 인사", "Unsaved changes show here right away. Submitting in the preview doesn't create a real ticket.": "저장 전 변경도 바로 보여요. 미리보기에서 접수해도 실제 티켓은 만들어지지 않아요.", "Chat screen preview": "채팅 화면 미리보기", "Save": "저장", "Preview": "미리보기", "● Unsaved changes": "● 저장 안 된 변경", "Chat SDK settings": "채팅 SDK 설정", "Settings": "설정", "Reports": "리포트", "Tickets": "티켓", "K Desk Chat SDK settings": "K Desk 채팅 SDK 설정"};
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode());) { const k = n.nodeValue.trim(); if (k && KO[k]) n.nodeValue = n.nodeValue.replace(k, KO[k]); }
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => ['placeholder', 'title', 'aria-label'].forEach((a) => { const v = el.getAttribute(a); if (v && KO[v.trim()]) el.setAttribute(a, KO[v.trim()]); }));
+  if (KO[document.title]) document.title = KO[document.title];
+})();
+
+// 상담사 앱 설정 탭 안(iframe)에서 열림
+if (new URLSearchParams(location.search).has('embed')) {
+  document.documentElement.classList.add('embed');
+  document.querySelectorAll('a[href^="/#"]').forEach((a) => { a.target = '_top'; });
+}
+const $ = (id) => document.getElementById(id);
+// 내장 모드 - 바깥 앱과 저장 상태·버튼을 주고받음
+const EMBED = window.parent !== window && new URLSearchParams(location.search).has('embed');
+function emitState() {
+  if (!EMBED) return;
+  const m = $('msg');
+  parent.postMessage({ src: 'kdesk-admin', dirty: !$('save').disabled, msg: m ? m.textContent : '', bad: m ? m.className === 'bad' : false,
+    pv: document.body.classList.contains('pv'), canSave: $('save').style.display !== 'none' }, location.origin);
+}
+if (EMBED) {
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.data?.src !== 'kdesk-app') return;
+    if (e.data.action === 'save') $('save').click();
+    if (e.data.action === 'preview') $('pvBtn').click();
+    if (e.data.action === 'state') emitState();
+  });
+  addEventListener('DOMContentLoaded', () => {
+    new MutationObserver(emitState).observe(document.querySelector('header'), { subtree: true, childList: true, characterData: true, attributes: true });
+    new MutationObserver(emitState).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    emitState();
+  });
+}
+let D = null, dirty = false, qCat = '';
+const ALL_VIEWS = ['header', 'cats', 'ques', 'auto', 'reply', 'push', 'avatars', 'etc'];
+// 상담사 앱 안에서는 탭별로 메뉴를 나눠 보여 줌 (겹치지 않게)
+const GROUP = new URLSearchParams(location.search).get('group');
+const VIEWS = GROUP === 'ai' ? ['auto', 'reply'] : GROUP === 'sdk' ? ['header', 'cats', 'ques', 'push', 'avatars', 'etc'] : ALL_VIEWS;
+document.querySelectorAll('nav a[data-view]').forEach((a) => { if (!VIEWS.includes(a.dataset.view)) a.style.display = 'none'; });
+const LC = KD_LANG === 'ko' ? ['ko', 'en', 'zh-hant', 'ja'] : ['en', 'ko', 'zh-hant', 'ja'];   // 표의 언어 열 순서 (화면 언어 먼저)
+const LH = { ko: 'KO', en: 'EN', 'zh-hant': 'TC', ja: 'JP' };
+const LANGN = { ko: L("Korean", "한국어"), en: 'English', ja: '日本語', 'zh-hant': '繁體中文' };
+const ID_RE = /^[a-z][a-z0-9_]{1,29}$/;
+const el = (t, p = {}, kids = []) => { const e = Object.assign(document.createElement(t), p); kids.forEach((k) => e.append(k)); return e; };
+const flat = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) { if (typeof v === 'string') r[k] = v; else if (v && !Array.isArray(v) && typeof v === 'object') for (const [k2, v2] of Object.entries(v)) if (typeof v2 === 'string') r[`${k}.${k2}`] = v2; } return r; };
+const HEADER_KEYS = { title: L("Title (header subtitle)", "제목 (상단 부제)"), sub: L("Header notice", "상단 안내 문구"), hello: L("Welcome message", "첫 인사") };
+const isFlowKey = (k) => k.startsWith('cat.') || (k.startsWith('q.') && !['q.email', 'q.email_opt'].includes(k)) || (k.startsWith('ph.') && !['ph.email', 'ph.chat'].includes(k));
+const touch = () => setDirty(true);
+
+// ===== 메뉴 / 변경 표시 =====
+const curView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : VIEWS[0]; };
+function show() {
+  const v = curView();
+  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
+  document.querySelectorAll('.view').forEach((d) => d.classList.toggle('on', d.dataset.view === v));
+  if (D) { renderView(v); window.scrollTo(0, 0); }
+}
+addEventListener('hashchange', show);
+const setDirty = (v) => { dirty = v; $('dirty').style.display = v ? 'inline' : 'none'; $('save').disabled = !v; if (v) pvSchedule(); };
+document.addEventListener('input', touch); document.addEventListener('change', touch);
+addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+async function load() {
+  const r = await fetch('/admin/api/settings', { cache: 'no-store' });
+  if (r.status === 401 || r.status === 403) return blocked(r.status);
+  if (!r.ok) throw new Error(r.status);
+  D = await r.json(); setDirty(false); show(); pvSchedule();
+  fetch('/api/me').then((x) => x.json()).then((m) => { if (m.agent) $('who').textContent = `${m.agent.name} · ${m.agent.role}`; }).catch(() => {});
+}
+// 로그인·권한 오류 안내
+function blocked(code) {
+  document.querySelector('.shell').replaceChildren(el('div', { className: 'blocked' }, [
+    el('h2', { textContent: code === 401 ? L("Sign-in required", "로그인이 필요해요") : L("Admins only", "관리자만 쓸 수 있어요") }),
+    el('p', { className: 'd', textContent: code === 401 ? L("You were signed out. Please sign in again.", "로그인이 풀렸어요. 다시 로그인해 주세요.") : L("Only accounts with admin rights in K Desk can change the chat SDK settings.", "K Desk 설정에서 관리자 권한을 받은 계정만 채팅 SDK 설정을 바꿀 수 있어요.") }),
+    el('a', { href: '/#/', textContent: L("Back to K Desk", "K Desk로 돌아가기"), style: 'color:#2563eb' })]));
+  $('save').style.display = 'none'; $('pvBtn').style.display = 'none';
+}
+// Ctrl/⌘ + S 저장
+const saveKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (dirty) $('save').click(); } };
+addEventListener('keydown', saveKey);
+$('pvFrame').addEventListener('load', () => { try { $('pvFrame').contentWindow.addEventListener('keydown', saveKey); } catch {} });   // 미리보기 안을 누른 뒤에도 저장 단축키 동작
+
+// ===== 실시간 미리보기 (저장 전 변경을 문의 화면에 그대로 보냄) =====
+let pvLang = KD_LANG, pvTimer = 0;
+function mergeUi(defaults, texts) {
+  const out = structuredClone(defaults);
+  for (const [lang, map] of Object.entries(texts || {})) {
+    if (!out[lang] || !map || typeof map !== 'object') continue;
+    for (const [k, v] of Object.entries(map)) {
+      if (typeof v !== 'string' || !v.trim()) continue;
+      const [a, b] = k.split('.');
+      if (b === undefined) { if (typeof out[lang][a] === 'string') out[lang][a] = v; }
+      else if (out[lang][a] && typeof out[lang][a][b] === 'string') out[lang][a][b] = v;
+    }
+  }
+  return out;
+}
+const pvOpen = () => document.body.classList.contains('pv');
+function pvLoad() { if (pvOpen() && D) $('pvFrame').src = `/chat?preview=1&lang=${pvLang}&t=${Date.now()}`; }
+function pvSchedule() { clearTimeout(pvTimer); pvTimer = setTimeout(pvLoad, 700); }
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.data?.type !== 'kdesk-preview-ready' || !D) return;
+  $('pvFrame').contentWindow.postMessage({ type: 'kdesk-preview', ui: { ...mergeUi(D.uiDefaults, D.settings.ui?.texts), form: D.settings.form } }, location.origin);
+});
+$('pvLangs').append(...(KD_LANG === 'ko' ? ['ko', 'ja', 'zh-hant', 'en'] : ['en', 'ja', 'zh-hant', 'ko']).map((l) => el('button', { type: 'button', textContent: { ja: 'JP', 'zh-hant': 'TC', en: 'EN', ko: 'KO' }[l], className: l === pvLang ? 'on' : '',
+  onclick: (ev) => { pvLang = l; document.querySelectorAll('#pvLangs button').forEach((b) => b.classList.toggle('on', b === ev.target)); pvLoad(); } })));
+$('pvReload').onclick = pvLoad;
+$('pvBtn').onclick = () => { const on = document.body.classList.toggle('pv'); $('pvBtn').classList.toggle('on', on); try { localStorage.setItem('kdesk_pv', on ? '1' : ''); } catch {} if (on) pvLoad(); requestAnimationFrame(fitAll); };
+let fitTimer = 0; addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitAll, 150); });   // 폭이 바뀌면 입력 칸 높이 다시 맞춤
+try { if (localStorage.getItem('kdesk_pv') === '1') { document.body.classList.add('pv'); $('pvBtn').classList.add('on'); } } catch {}
+// ===== 프로필 아이콘 (저장 버튼과 별개로 올리는 즉시 서버에 반영) =====
+const AV_DEFAULT = [['bot', L("Bot (welcome · automatic notices)", "봇 (첫 인사 · 자동 안내)")], ['support', L("Support (default agent name)", "Support (상담원 기본 이름)")]];
+const avStop = (e) => e.stopPropagation();   // 이 화면의 입력은 '저장 안 한 변경' 표시를 켜지 않음
+function avResize(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 256;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error(L("Can't read the image", "이미지를 읽을 수 없어요"))); };
+    img.src = url;
+  });
+}
+async function avUpload(name, file, msg) {
+  try {
+    msg.textContent = L("Uploading…", "올리는 중…");
+    const data = await avResize(file);
+    const r = await fetch('/admin/api/avatars/' + name, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data }) });
+    if (!r.ok) throw new Error(L("Server error ", "서버 오류 ") + r.status);
+    renderAvatars();
+  } catch (e) { msg.textContent = L("Failed: ", "실패: ") + e.message; }
+}
+async function renderAvatars() {
+  const box = $('vAvatars'); box.textContent = L("Loading…", "불러오는 중…");
+  let list = [];
+  try { const r = await fetch('/admin/api/avatars', { cache: 'no-store' }); list = (await r.json()).avatars || []; } catch { box.textContent = L("Couldn't load the list", "목록을 불러오지 못했어요"); return; }
+  const have = new Map(list.map((a) => [a.name, a]));
+  const rows = [...AV_DEFAULT, ...list.filter((a) => !AV_DEFAULT.some((d) => d[0] === a.name)).map((a) => [a.name, a.name + L(" (added name)", " (추가한 이름)")])];
+  box.textContent = '';
+  const mk = ([name, label]) => {
+    const a = have.get(name), msg = el('span', { style: 'color:#667;font-size:12px;margin-left:8px' });
+    const pic = a ? el('img', { src: '/avatars/' + a.file + '?t=' + a.mtime, width: 56, height: 56, style: 'border-radius:50%;object-fit:cover;background:#eee;flex:none' })
+      : el('div', { textContent: name[0].toUpperCase(), style: 'width:56px;height:56px;border-radius:50%;background:#bbb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none' });
+    const inp = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true });
+    inp.addEventListener('change', (e) => { avStop(e); if (inp.files[0]) avUpload(name, inp.files[0], msg); });
+    const up = el('button', { textContent: a ? L("Replace", "바꾸기") : L("Upload", "올리기"), type: 'button' }); up.onclick = () => inp.click();
+    const kids = [pic, el('div', { style: 'flex:1;min-width:0' }, [el('b', { textContent: label }), el('div', { textContent: a ? a.file + ' · ' + Math.round(a.size / 1024) + 'KB' : L("No image (shows the first letter in a circle)", "이미지 없음 (첫 글자 원으로 표시)"), style: 'color:#889;font-size:12px' })]), up, inp];
+    if (a) { const del = el('button', { textContent: L("Delete", "삭제"), type: 'button' }); del.onclick = async () => { if (!confirm(name + L(" icon — delete it?", " 아이콘을 삭제할까요?"))) return; await fetch('/admin/api/avatars/' + name, { method: 'DELETE' }); renderAvatars(); }; kids.push(del); }
+    kids.push(msg);
+    return el('div', { style: 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef0f4' }, kids);
+  };
+  rows.forEach((r) => box.append(mk(r)));
+  const nm = el('input', { type: 'text', placeholder: L("New name (lowercase, digits, _-)", "새 이름 (소문자·숫자·_-)"), maxLength: 40, style: 'width:200px' }), nf = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true }), nmsg = el('span', { style: 'color:#c33;font-size:12px;margin-left:8px' });
+  nm.addEventListener('input', avStop);
+  nf.addEventListener('change', (e) => { avStop(e); const n = nm.value.trim().toLowerCase(); if (!/^[a-z0-9_-]{1,40}$/.test(n)) { nmsg.textContent = L("Names can only use lowercase letters, digits and _-", "이름은 소문자·숫자·_- 만 쓸 수 있어요"); nf.value = ''; return; } if (nf.files[0]) avUpload(n, nf.files[0], nmsg); });
+  const nb = el('button', { textContent: L("Pick an image, then add", "이미지 선택 후 추가"), type: 'button' }); nb.onclick = () => nf.click();
+  box.append(el('div', { style: 'display:flex;align-items:center;gap:8px;padding:14px 0 0' }, [el('b', { textContent: L("Add another name", "다른 이름 추가") }), nm, nb, nf, nmsg]));
+}
+
+function renderView(v) {
+  ({ header: renderHeader, cats: renderCats, ques: renderQues, auto: renderAuto, reply: renderReply, push: renderPush, avatars: renderAvatars, etc: renderEtc })[v]();
+  requestAnimationFrame(fitAll);
+}
+// 글이 잘리지 않도록 입력 칸 높이를 내용에 맞춤 (접힌 상세 안의 칸은 펼칠 때 맞춤)
+function fit(t) { if (!t.offsetParent) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+function fitAll() { document.querySelectorAll('.view.on textarea').forEach(fit); }
+document.addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA') fit(e.target); });
+document.addEventListener('toggle', fitAll, true);
+addEventListener('resize', fitAll);
+
+// ===== 공통: 언어별 입력 칸 =====
+// map: { 언어: 문구 } (비면 삭제). 반환: td 4개
+function mapCells(map, { ph = {}, rows = 1 } = {}) {
+  return LC.map((l) => {
+    const ta = el('textarea', { value: map[l] || '', rows, placeholder: ph[l] || '' });
+    ta.oninput = () => { if (ta.value.trim()) map[l] = ta.value; else delete map[l]; };
+    return el('td', {}, [ta]);
+  });
+}
+const headRow = (first, extra = []) => el('tr', {}, [el('th', { textContent: first, className: 'w-id' }), ...LC.map((l) => el('th', { textContent: LH[l] })), ...extra]);
+const btn = (text, fn, cls = '') => { const b = el('button', { textContent: text, className: `ib ${cls}`, type: 'button' }); b.onclick = fn; return b; };
+const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+// 기본 문구(i18n)를 칸 안내(placeholder)로 쓰기 위한 언어별 맵
+const defMap = (key) => Object.fromEntries(LC.map((l) => [l, flat(D.uiDefaults[l] || {})[key] || '']));
+// 화면 문구 한 줄: settings.ui.texts[언어][키]
+function uiRow(key, label) {
+  const tds = LC.map((l) => {
+    const ov = (D.settings.ui.texts[l] ||= {});
+    const def = defMap(key)[l];
+    // 기본 문구를 실제 글자로 채워서 바로 고칠 수 있게 함. 기본 문구와 같거나 비우면 저장하지 않고 기본값을 그대로 따름
+    const ta = el('textarea', { value: ov[key] || def, rows: def.includes('\n') ? 2 : 1, placeholder: def });
+    ta.oninput = () => { if (ta.value.trim() && ta.value !== def) ov[key] = ta.value; else delete ov[key]; };
+    return el('td', {}, [ta]);
+  });
+  return el('tr', {}, [el('td', {}, [label, el('br'), el('code', { textContent: key })]), ...tds]);
+}
+function uiTable(keys, labels = {}) {
+  const t = el('table', { className: 't' }), tb = el('tbody');
+  t.append(el('thead', {}, [headRow(L("Item", "항목"))]), tb);
+  keys.forEach((k) => tb.append(uiRow(k, labels[k] || '')));
+  return t;
+}
+
+// ===== 헤더 / 기타 =====
+function renderHeader() { const keys = Object.keys(HEADER_KEYS).filter((k) => k in flat(D.uiDefaults.ko)); $('vHeader').replaceChildren(uiTable(keys, HEADER_KEYS)); }
+function renderEtc() { const keys = Object.keys(flat(D.uiDefaults.ko)).filter((k) => !(k in HEADER_KEYS) && !isFlowKey(k)); $('vEtc').replaceChildren(uiTable(keys)); }
+
+// ===== 문의 유형 =====
+// 태그명 변경 — 서버가 기존 티켓·매크로·AI 지침·별칭까지 함께 바꾸고, 바뀐 설정을 다시 불러옴
+async function renameCat(from) {
+  if (dirty && !confirm(L("There are unsaved changes. Renaming the tag discards them. Continue?", "저장 안 된 변경이 있어요. 태그명을 바꾸면 저장 안 된 변경은 사라져요. 계속할까요?"))) return;
+  const to = (prompt(`'${from}${L("' — new tag (lowercase letters, digits, _)\nExisting tickets, macros and AI instructions are updated too, and apps that open chat with the old tag land in the new category.", "' 의 새 태그명 (영문 소문자·숫자·_)\n기존 티켓·매크로·AI 지침도 함께 바뀌고, 게임이 옛 태그명으로 열어도 새 유형으로 이어져요.")}`, from) || '').trim();
+  if (!to || to === from) return;
+  const r = await fetch(`/api/categories/${encodeURIComponent(from)}/rename`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return alert(j.error === 'exists' ? L("That tag already exists", "이미 있는 태그명이에요") : j.error === 'bad_code' ? L("Start with a lowercase letter; lowercase letters, digits and _ only", "영문 소문자로 시작하고 소문자·숫자·_ 만 써요") : L("Couldn't change it: ", "바꾸지 못했어요: ") + (j.error || r.status));
+  await load();
+}
+function renderCats() {
+  const cats = D.settings.form.categories, t = el('table', { className: 't' }), tb = el('tbody');
+  t.append(el('thead', {}, [el('tr', {}, [...LC.map((l) => el('th', { textContent: LH[l] })), el('th', { textContent: L("Tag", "태그명"), className: 'w-id' }), el('th', { className: 'w-act', textContent: '' })])]), tb);
+  cats.forEach((c, i) => {
+    const id = el('input', { type: 'text', value: c.id, disabled: !c._new, placeholder: 'login_issue' });
+    id.oninput = () => { c.id = id.value.trim(); };
+    const nm = c.name || (c.name = {});
+    tb.append(el('tr', {}, [...mapCells(nm), el('td', {}, [id, el('small', { textContent: c._new ? L("New category · lowercase", "새 유형 · 영문 소문자") : `${L("Questions", "질문")} ${c.steps.length}${L("", "개")}` }), ...(c._new ? [] : [' ', btn(L("Rename tag", "태그명 변경"), () => renameCat(c.id))])]),
+      el('td', {}, [btn('↑', () => { move(cats, i, -1); renderCats(); touch(); }), ' ', btn('↓', () => { move(cats, i, 1); renderCats(); touch(); }), ' ',
+        btn(L("Delete", "삭제"), () => { if (confirm(`'${nm.ko || nm.en || c.id}${L("' category? Its questions are deleted too.\n(Inquiries already received stay as they are)", "' 유형을 삭제할까요? 질문도 함께 사라져요.\n(이미 접수된 문의는 그대로예요)")}`)) { cats.splice(i, 1); renderCats(); touch(); } }, 'del')])]));
+  });
+  const wrap = el('div', {}, [t, btn(L("+ Add inquiry category", "+ 문의 유형 추가"), () => {
+    const other = cats.find((x) => x.id === 'other'), d = other && other.steps[0] ? structuredClone(other.steps[0]) : { id: 'detail', type: 'text', optional: false, message: true, agent: L("Details", "상세 내용"), q: {}, ph: {}, label: {} };
+    cats.push({ id: '', _new: true, name: {}, steps: [d] }); renderCats(); touch();
+  }, 'add')]);
+  wrap.lastChild.className = 'add';
+  $('vCats').replaceChildren(wrap);
+}
+
+// ===== 질문 =====
+const TYPES = { text: L("Free text", "직접 입력"), choice: L("Options", "선택지"), image: L("Photo attachment", "사진 첨부") };
+function renderQues() {
+  const cats = D.settings.form.categories;
+  if (!cats.find((c) => c.id === qCat)) qCat = cats[0] ? cats[0].id : '';
+  const tabs = $('qTabs'); tabs.replaceChildren();
+  cats.forEach((c) => tabs.append(el('button', { textContent: c.name.ko || c.name.en || c.id || L("(new category)", "(새 유형)"), className: c.id === qCat ? 'on' : '', type: 'button', onclick: () => { qCat = c.id; renderQues(); } })));
+  const cat = cats.find((c) => c.id === qCat), box = $('vQues'); box.replaceChildren();
+  if (!cat) return box.append(L("No inquiry categories. Add one first.", "문의 유형이 없어요. 먼저 문의 유형을 추가해요."));
+  if (cat._new && !cat.id) return box.append(L("Enter the code for this new category first.", "이 새 유형의 코드를 먼저 입력해요."));
+  const steps = cat.steps, t = el('table', { className: 't' });
+  t.append(el('thead', {}, [headRow(L("Question code", "질문 코드"), [el('th', { className: 'w-act' })])]));
+  steps.forEach((s, i) => {
+    const id = el('input', { type: 'text', value: s.id, disabled: !s._new, placeholder: 'detail' }); id.oninput = () => { s.id = id.value.trim(); };
+    const tb = el('tbody');
+    tb.append(el('tr', {}, [el('td', {}, [id, el('span', { className: 'badge', textContent: TYPES[s.type] + (s.optional ? L(" · optional", " · 선택") : '') })]), ...mapCells(s.q || (s.q = {}), { rows: 2 }),
+      el('td', {}, [btn('↑', () => { move(steps, i, -1); renderQues(); touch(); }), ' ', btn('↓', () => { move(steps, i, 1); renderQues(); touch(); }), ' ',
+        btn(L("Delete", "삭제"), () => { if (confirm(L("Delete this question?", "이 질문을 삭제할까요?"))) { steps.splice(i, 1); renderQues(); touch(); } }, 'del')])]));
+    if (s.type === 'choice') tb.append(el('tr', { className: 'sub' }, [el('td', { colSpan: 6 }, [stepOptions(s)])]));
+    tb.append(el('tr', { className: 'sub' }, [el('td', { colSpan: 6 }, [stepDetail(s)])]));
+    t.append(tb);
+  });
+  const add = btn(L("+ Add question", "+ 질문 추가"), () => { steps.push({ id: '', _new: true, type: 'text', optional: false, message: false, agent: '', q: {}, ph: {}, label: {} }); renderQues(); touch(); }, 'add'); add.className = 'add';
+  box.append(t, add);
+}
+function stepDetail(s) {
+  const d = el('details'); d.append(el('summary', { textContent: L("Details (answer type · item name · placeholder)", "상세 (답변 방식 · 항목명 · 입력 예시)") }));
+  const type = el('select'); Object.entries(TYPES).forEach(([k, v]) => type.append(el('option', { value: k, textContent: v }))); type.value = s.type;
+  type.onchange = () => { s.type = type.value; if (s.type === 'choice' && !s.options) s.options = []; renderQues(); touch(); };
+  const opt = el('input', { type: 'checkbox', checked: !!s.optional }); opt.onchange = () => { s.optional = opt.checked; };
+  const agent = el('input', { type: 'text', value: s.agent || '', placeholder: L("e.g. Store", "예) 구매처") }); agent.oninput = () => { s.agent = agent.value; };
+  d.append(el('div', { className: 'row' }, [el('b', { textContent: L("Answer type", "답변 방식") }), type, el('label', { className: 'sw' }, [opt, L(" Allow skipping (optional question)", " 건너뛰기 허용 (선택 질문)")])]));
+  d.append(el('div', { className: 'grid' }, [el('code', { textContent: L("Agent label", "상담원 표시명") }), el('div', {}, [agent, el('small', { textContent: L("Item name shown in the inquiry form in the agent app", "상담사 앱 접수 양식에 보이는 한국어 항목명이에요") })])]));
+  if (s.type !== 'image') {
+    const lt = el('table', { className: 't' }); lt.append(el('thead', {}, [headRow('')]));
+    lt.append(el('tbody', {}, [el('tr', {}, [el('td', { textContent: L("Confirmation card label", "확인 카드 항목명") }), ...mapCells(s.label || (s.label = {}))])]));
+    if (s.type === 'text') lt.firstChild.nextSibling.append(el('tr', {}, [el('td', { textContent: L("Input placeholder (example)", "입력창 안내(예시)") }), ...mapCells(s.ph || (s.ph = {}))]));
+    d.append(lt);
+  }
+  d.open = !!(s._open); d.ontoggle = () => { s._open = d.open; };
+  return d;
+}
+// 선택지형 질문의 선택 버튼 (질문 바로 아래에 항상 펼쳐서 보여 줌)
+function stepOptions(s) {
+  const d = el('div');
+  {
+    const opts = s.options || (s.options = []), ot = el('table', { className: 't' }), ob = el('tbody');
+    ot.append(el('thead', {}, [headRow(L("Options", "선택지"), [el('th', { className: 'w-act' })])]), ob);
+    opts.forEach((o, i) => ob.append(el('tr', {}, [el('td', { textContent: `${i + 1}` }), ...mapCells(o.text || (o.text = {})),
+      el('td', {}, [btn('↑', () => { move(opts, i, -1); renderQues(); touch(); }), ' ', btn('↓', () => { move(opts, i, 1); renderQues(); touch(); }), ' ', btn(L("Delete", "삭제"), () => { opts.splice(i, 1); renderQues(); touch(); }, 'del')])])));
+    const add = btn(L("+ Add option", "+ 선택지 추가"), () => { opts.push({ text: {} }); renderQues(); touch(); }, 'add'); add.className = 'add';
+    d.append(ot, add);
+  }
+  return d;
+}
+
+// ===== 자동 답장 규칙 =====
+function renderAuto() {
+  const s = D.settings, cats = s.form.categories;
+  $('aiDraft').checked = s.aiDraft; $('aiDraftMode').value = s.aiDraftMode || 'manual'; $('arOn').checked = s.autoReply.enabled; $('aiGuide').value = s.aiGuide || '';
+  const box = $('vRules'); box.replaceChildren();
+  s.autoReply.rules.forEach((r, i) => {
+    const en = el('input', { type: 'checkbox', checked: r.enabled }); en.onchange = () => { r.enabled = en.checked; };
+    const name = el('input', { type: 'text', value: r.name, placeholder: L("e.g. Abuse / threats", "예) 욕설·위협") }); name.oninput = () => { r.name = name.value; };
+    const id = el('input', { type: 'text', value: r.id, disabled: !r._new, placeholder: L("Code (lowercase, e.g. abusive)", "코드 (영문, 예: abusive)") }); id.oninput = () => { r.id = id.value.trim(); };
+    const trig = el('select', {}, [el('option', { value: 'ai', textContent: L("AI decides (when the AI judges it matches)", "AI 판단형 (AI가 기준에 맞다고 볼 때)") }), el('option', { value: 'category', textContent: L("By category (as soon as an inquiry has that category)", "문의 유형 지정형 (그 유형으로 접수되면 바로)") })]);
+    trig.value = r.trigger; trig.onchange = () => { r.trigger = trig.value; renderAuto(); touch(); };
+    const card = el('div', { className: 'card' }, [
+      el('div', { className: 'row' }, [el('label', { className: 'sw' }, [en, L(" Active", " 사용")]), el('div', { className: 'grow' }, [name]), el('div', { style: 'width:180px' }, [id]),
+        btn('↑', () => { move(s.autoReply.rules, i, -1); renderAuto(); touch(); }), btn('↓', () => { move(s.autoReply.rules, i, 1); renderAuto(); touch(); }),
+        btn(L("Delete", "삭제"), () => { if (confirm(`'${r.name || r.id}${L("' instruction?", "' 지침을 삭제할까요?")}`)) { s.autoReply.rules.splice(i, 1); renderAuto(); touch(); } }, 'del')]),
+      el('div', { className: 'row' }, [el('div', { className: 'grow' }, [trig])]),
+    ]);
+    if (r.trigger === 'category') {
+      const sel = el('select', {}, [el('option', { value: '', textContent: L("— Choose a category —", "— 문의 유형 선택 —") }), ...cats.map((c) => el('option', { value: c.id, textContent: c.name.ko || c.name.en || c.id }))]);
+      sel.value = r.category; sel.onchange = () => { r.category = sel.value; };
+      card.append(el('div', { className: 'row' }, [el('b', { textContent: L("Target category", "대상 문의 유형") }), el('div', { className: 'grow' }, [sel])]));
+    } else {
+      const hint = el('textarea', { value: r.aiHint || '', rows: 3, placeholder: L("e.g. Messages containing profanity, insults or threats (with or without an actual request)", "예) 욕설·비하·협박이 들어간 메시지 (문의 내용이 함께 있든 없든)") }); hint.oninput = () => { r.aiHint = hint.value; };
+      const guide = el('textarea', { value: r.guide || '', rows: 3, placeholder: L("e.g. Don't react emotionally; briefly apologize, then politely ask only for the information needed. Don't point out the profanity.", "예) 감정적으로 대응하지 말고 짧게 사과한 뒤, 해결에 필요한 정보만 정중히 요청. 욕설을 지적하지 않음.") }); guide.oninput = () => { r.guide = guide.value; };
+      const act = el('select', {}, [['send', L("Send automatically (no agent review)", "자동 발송 (상담사 확인 없이)")], ['draft', L("Draft only (an agent reviews and sends)", "초안만 (상담사가 확인 후 발송)")], ['none', L("Don't reply (tags and priority only)", "답장 안 함 (태그·우선순위만)")]].map(([v, t]) => el('option', { value: v, textContent: t })));
+      act.value = r.action || 'send'; act.onchange = () => { r.action = act.value; renderAuto(); touch(); };
+      const tags = el('input', { type: 'text', value: (r.tags || []).join(', '), placeholder: L("e.g. abusive, vip", "예) abusive, vip") }); tags.oninput = () => { r.tags = tags.value.split(',').map((x) => x.trim()).filter(Boolean); };
+      const pri = el('select', {}, [['', L("Don't change", "바꾸지 않음")], ['low', L("Low", "낮음")], ['normal', L("Normal", "보통")], ['high', L("High", "높음")], ['urgent', L("Urgent", "긴급")]].map(([v, t]) => el('option', { value: v, textContent: t })));
+      pri.value = r.priority || ''; pri.onchange = () => { r.priority = pri.value; };
+      const kids = [
+        el('b', { textContent: L("When", "이럴 때") }), el('div', {}, [hint, el('small', { textContent: L("How the AI decides whether this applies. Also listing exceptions makes it more accurate.", "AI가 이 상황인지 판단하는 기준이에요. 해당하지 않는 경우(예외)도 같이 쓰면 정확해져요.") })]),
+        el('b', { textContent: L("Reply like this", "이렇게 답장") }), el('div', {}, [guide, el('small', { textContent: r.action === 'none' ? L("Not used — set to don't reply.", "답장 안 함이라 쓰이지 않아요.") : L("What to include, the tone, and what not to say. Facts come only from the AI knowledge base.", "답장에 넣을 내용·말투·하지 말아야 할 말을 써요. 사실은 AI 지식 베이스 범위 안에서만 써요.") })]),
+        el('b', { textContent: L("Action", "처리 방식") }), act,
+        el('b', { textContent: L("Tags to add", "붙일 태그") }), el('div', {}, [tags, el('small', { textContent: L("Comma-separated. The instruction code is added as a tag automatically.", "쉼표로 구분. 지침 코드도 태그로 자동으로 붙어요.") })]),
+        el('b', { textContent: L("Priority", "우선순위") }), pri,
+      ];
+      card.append(el('div', { className: 'gl' }, kids));
+      if (r.action === 'send') {
+        const ut = el('input', { type: 'checkbox', checked: r.useTemplate }); ut.onchange = () => { r.useTemplate = ut.checked; };
+        card.append(el('label', { className: 'sw' }, [ut, L(" Send the fixed 'auto-reply text' instead of AI text", " AI 문구 대신 ‘자동 답장 문구’의 고정 문구 보내기")]));
+      }
+    }
+    box.append(card);
+  });
+  const add = btn(L("+ Add instruction", "+ 지침 추가"), () => { s.autoReply.rules.push({ id: '', _new: true, name: '', enabled: true, trigger: 'ai', category: '', aiHint: '', guide: '', action: 'draft', tags: [], priority: '', useTemplate: false, templates: { ko: '', en: '', ja: '', 'zh-hant': '' } }); renderAuto(); touch(); }, 'add'); add.className = 'add';
+  box.append(add);
+}
+function renderReply() {
+  const s = D.settings, box = $('vReply'); box.replaceChildren();
+  if (!s.autoReply.rules.length) return box.append(L("No auto-reply rules. Add rules in the 'Auto-reply' menu.", "자동 답장 규칙이 없어요. ‘자동 답장’ 메뉴에서 규칙을 추가해요."));
+  s.autoReply.rules.forEach((r) => {
+    const on = s.autoReply.enabled && r.enabled;
+    const c = el('div', { className: 'card' }, [el('h3', { textContent: r.name || r.id || L("(unnamed rule)", "(이름 없는 규칙)") }),
+      el('p', { className: 'hint', textContent: `${r.trigger === 'category' ? L("By category", "문의 유형 지정형") : L("AI decides", "AI 판단형")} ${L("· now", "· 현재")} ${on ? L("On", "켜짐") : L("Off", "꺼짐")}${r.trigger === 'ai' ? ` · ${r.useTemplate ? L("Sends fixed text", "고정 문구 보냄") : L("Sends AI text (the text below is not used)", "AI 문구 보냄 (아래 문구는 쓰이지 않아요)")}` : ''}` })]);
+    for (const l of D.langs) {
+      const ta = el('textarea', { value: r.templates[l] || '', rows: 5, placeholder: L("(empty)", "(비어 있음)") }); ta.oninput = () => { r.templates[l] = ta.value; };
+      c.append(el('div', { className: 'grid' }, [el('code', { textContent: LANGN[l] }), ta]));
+    }
+    box.append(c);
+  });
+}
+
+// ===== 푸시 =====
+function renderPush() {
+  const s = D.settings;
+  $('pushOn').checked = s.push.enabled; $('pushDl').value = s.push.deepLink || '';
+  const pt = $('pushTexts'); pt.replaceChildren();
+  for (const l of D.langs) {
+    const tt = s.push.texts[l];
+    const ti = el('input', { type: 'text', value: tt.title }); ti.oninput = () => { tt.title = ti.value; };
+    const bo = el('input', { type: 'text', value: tt.body }); bo.oninput = () => { tt.body = bo.value; };
+    pt.append(el('div', { className: 'grid' }, [el('code', { textContent: LANGN[l] + L(" title", " 제목") }), ti]), el('div', { className: 'grid' }, [el('code', { textContent: LANGN[l] + L(" body", " 내용") }), bo]));
+  }
+}
+$('aiDraft').onchange = () => { D.settings.aiDraft = $('aiDraft').checked; };
+$('aiDraftMode').onchange = () => { D.settings.aiDraftMode = $('aiDraftMode').value; };
+$('aiGuide').oninput = () => { D.settings.aiGuide = $('aiGuide').value; };
+$('arOn').onchange = () => { D.settings.autoReply.enabled = $('arOn').checked; };
+$('pushOn').onchange = () => { D.settings.push.enabled = $('pushOn').checked; };
+$('pushDl').oninput = () => { D.settings.push.deepLink = $('pushDl').value; };
+
+// ===== 저장 =====
+function validate() {
+  const f = D.settings.form, seen = new Set();
+  for (const c of f.categories) {
+    if (!ID_RE.test(c.id || '')) return `${L("Check the category code: '", "문의 유형 코드를 확인해요: '")}${c.id || L("(empty)", "(비어 있음)")}${L("' (starts with a lowercase letter; lowercase letters, digits and _ only, 2–30 characters)", "' (영문 소문자로 시작, 소문자·숫자·_ 만, 2~30자)")}`;
+    if (seen.has(c.id)) return `${L("Duplicate category codes:", "문의 유형 코드가 겹쳐요:")} ${c.id}`;
+    seen.add(c.id);
+    if (!Object.keys(c.name || {}).length) return `${L("Category '", "문의 유형 '")}${c.id}${L("' needs a name in at least one language", "'의 이름을 한 언어 이상 써요")}`;
+    const ss = new Set(['email']);
+    for (const st of c.steps) {
+      if (!ID_RE.test(st.id || '')) return `'${c.id}${L("' — check the question codes: '", "' 유형의 질문 코드를 확인해요: '")}${st.id || L("(empty)", "(비어 있음)")}'`;
+      if (ss.has(st.id)) return `'${c.id}${L("' — question codes are duplicated or reserved:", "' 유형에서 질문 코드가 겹치거나 예약어예요:")} ${st.id}`;
+      ss.add(st.id);
+      if (!Object.keys(st.q || {}).length) return `'${c.id}${L("' category '", "' 유형 '")}${st.id}${L("' — write the question text in at least one language", "' 질문 문구를 한 언어 이상 써요")}`;
+      if (st.type === 'choice' && !(st.options || []).some((o) => Object.keys(o.text || {}).length)) return `'${c.id}${L("' category '", "' 유형 '")}${st.id}${L("' — add at least one option to the question", "' 질문에 선택지를 하나 이상 써요")}`;
+    }
+  }
+  const rs = new Set();
+  for (const r of D.settings.autoReply.rules) {
+    if (!ID_RE.test(r.id || '')) return `${L("Check the AI auto-reply instruction code: '", "AI 자동 답장 지침 코드를 확인해요: '")}${r.id || L("(empty)", "(비어 있음)")}${L("' (starts with a lowercase letter; lowercase letters, digits and _)", "' (영문 소문자로 시작, 소문자·숫자·_)")}`;
+    if (rs.has(r.id)) return `${L("Duplicate AI auto-reply instruction codes:", "AI 자동 답장 지침 코드가 겹쳐요:")} ${r.id}`;
+    if (r.trigger === 'ai' && !(r.aiHint || '').trim()) return `'${r.name || r.id}${L("' instruction — fill in 'When'", "' 지침의 '이럴 때'를 써요")}`;
+    rs.add(r.id);
+    if (r.trigger === 'category' && !r.category) return `'${r.name || r.id}${L("' rule — choose the target category", "' 규칙의 대상 문의 유형을 골라요")}`;
+    if (r.trigger === 'category' && !Object.values(r.templates || {}).some((v) => (v || '').trim())) return `'${r.name || r.id}${L("' rule — write the reply text in at least one language", "' 규칙의 응답 문구를 한 언어 이상 써요")}`;
+  }
+  return '';
+}
+$('save').onclick = async () => {
+  const m = $('msg'); m.className = '';
+  const err = validate(); if (err) { m.className = 'bad'; m.textContent = err; return; }
+  m.textContent = L("Saving…", "저장 중…");
+  try {
+    const r = await fetch('/admin/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(D.settings) });
+    if (!r.ok) throw new Error(r.status);
+    D.settings = (await r.json()).settings; show(); setDirty(false); m.className = 'ok'; m.textContent = L("Saved ✓", "저장됐어요 ✓");
+  } catch (e) { m.className = 'bad'; m.textContent = L("Couldn't save (", "저장하지 못했어요 (") + e.message + ')'; }
+};
+show();
+load().catch((e) => { $('msg').className = 'bad'; $('msg').textContent = L("Couldn't load (", "불러오지 못했어요 (") + e.message + ')'; });
+</script></body></html>

@@ -1,0 +1,21 @@
+# K Desk _headers v1 — 화면 파일은 항상 최신본 + 기본 보안 헤더
+/chat
+  Cache-Control: no-cache
+/chat.html
+  Cache-Control: no-cache
+/i18n.json
+  Cache-Control: no-cache
+/admin
+  Cache-Control: no-cache
+/login
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/app.js
+  Cache-Control: no-cache
+/style.css
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
